@@ -86,6 +86,8 @@ liaex -i README.md --format scorm2004 --output my-course
 
 Same options as SCORM 1.2. **Supports persistent state** for quizzes, surveys, tasks.
 
+The score is reported in percent (`cmi.score.raw` of max 100, plus `cmi.score.scaled`), as in SCORM 1.2; Moodle takes the raw score as the grade. With a mastery score it is written only once the learner has passed or everything is done, so an LMS that judges success from the score itself (ILIAS) does not fail learners who still have open quizzes. This holds with and without `--scorm-storage suspend`.
+
 ---
 
 ### 3.3 IMS Content
@@ -134,7 +136,9 @@ python3 -m http.server --directory outputFolder
 liaex --format pdf -i README.md -o output
 ```
 
-Uses Puppeteer (headless Chrome) to render the entire course as PDF.
+Uses Puppeteer (headless Chrome) to render the entire course as PDF. It is printed with print media (`@media print` rules of a `--pdf-stylesheet` apply) and gets bookmarks from its headings. A heading stays with its text and a question with its answers; tables continue on the next page under a repeated head.
+
+Quizzes come out like a worksheet: without check, solution and hint buttons, a selection lists its options as `[ a | b | c ]`. Audio, video and YouTube embeds become a line with the file name or link.
 
 **Preview mode:**
 ```bash
@@ -144,21 +148,35 @@ liaex --format pdf --pdf-preview -i https://raw.githubusercontent.com/.../README
 **Key options:**
 | Option | Description |
 |--------|-------------|
+| `--pdf-form` | Quizzes, surveys and task lists as a fillable form that checks itself (see below) |
 | `--pdf-stylesheet` | Inject custom CSS |
 | `--pdf-theme` | `default`, `turquoise`, `blue`, `red`, `yellow` |
-| `--pdf-timeout` | Wait time in ms (default: 15000). Increase for large courses. |
+| `--pdf-timeout` | Extra wait in ms after the course reports that it is rendered (default: none). Only for scripts or templates that finish late; the exporter waits for the rendering itself without limit |
 | `--pdf-scale` | 0.1–2, default 1 |
 | `--pdf-displayHeaderFooter` | Show header/footer (default: false) |
 | `--pdf-headerTemplate` | HTML template (classes: `date`, `title`, `url`, `pageNumber`, `totalPages`) |
 | `--pdf-footerTemplate` | Same as header template |
-| `--pdf-printBackground` | Print background graphics (default: false) |
+| `--pdf-printBackground` | Print background graphics (default: true; off with `--pdf-printBackground false`) |
 | `--pdf-landscape` | Landscape orientation (default: false) |
 | `--pdf-pageRanges` | e.g. `"1-5, 8, 11-13"` |
 | `--pdf-format` | Paper format, e.g. `A4`, `A3`, `Letter` (default: a4) |
 | `--pdf-width` / `--pdf-height` | Custom dimensions with units |
 | `--pdf-margin-top/right/bottom/left` | Margins with units |
 | `--pdf-preferCSSPageSize` | CSS `@page` size takes priority |
-| `--pdf-omitBackground` | Transparent background (default: true) |
+| `--pdf-omitBackground` | Transparent background (default: false) |
+
+**Fillable form (`--pdf-form`)**
+
+```bash
+liaex -f pdf --pdf-form -i README.md -o worksheet
+```
+
+- In readers with PDF JavaScript (Adobe Acrobat/Reader, Firefox) LiaScript's check and solution buttons work: an answer is compared with the solution of the course, the feedback comes in the course language, the check button counts the trials. A solved or resolved quiz becomes read-only. Surveys get a submit button that closes them once every question is answered. Readers without JavaScript (macOS Preview, most mobile apps) still let learners fill in the fields.
+- Checked are text, single-choice, multiple-choice, selection, matrix and gap-text quizzes. A text answer must equal the solution exactly.
+- Not part of the form: quizzes checked by a script (`[[!]]`), hints, custom feedback texts (`data-text-solved`, …), and the solution button of a course that shows it only after some trials or never.
+- Fields are written in Helvetica (Latin-1 only): a selection whose options it cannot write keeps its printed look.
+- Works with a course URL as `-i` and in a project (`--project-generate-pdf --pdf-form`, both as global flags, see `project.md` §4.3).
+- Web app: tick "Quizzes as a Form", save the PDF from the print dialog of Chrome or Edge, then choose that file on the status page of the export ("Make the saved PDF a form"). A PDF saved by another browser has lost the links the form is built from.
 
 **Custom CSS example:**
 ```css
@@ -181,6 +199,10 @@ liaex -i README.md --format epub --epub-title "My Course" --epub-author "Author 
 
 Title, author, language, description and cover default to the course header (`title`/first heading, `author:`, `language:`, `comment:`, `logo:`), so a plain `liaex -i README.md --format epub` works.
 
+Quizzes are printed like a worksheet: ☐ or ○ in front of each answer, lines for text fields, no buttons. Audio, video and iframes become a line with the file name or link, `<canvas>` drawings become images.
+
+**`--epub-form`** turns that worksheet back into a form in readers that run JavaScript (Apple Books, Thorium), with the same check, solution and submit buttons, trial count and feedback as `--pdf-form` (§3.5, same limits). Every other reader, Kindle among them, shows the worksheet. Chapters with quizzes are then declared `scripted`, which some stores reject: leave the option off for store uploads.
+
 | Option | Description |
 |--------|-------------|
 | `--epub-title` | Title of the book (default: course title) |
@@ -194,7 +216,8 @@ Title, author, language, description and cover default to the course header (`ti
 | `--epub-theme` | `default`, `turquoise`, `blue`, `red`, `yellow` |
 | `--epub-toc-title` | TOC title (default: `"Table Of Contents"`) |
 | `--epub-hide-toc` | Hide TOC (default: false) |
-| `--epub-timeout` | Render wait in ms (default: 15000) |
+| `--epub-timeout` | Extra wait in ms after rendering (default: none) |
+| `--epub-form` | Quizzes and surveys as a form for readers with JavaScript (see above) |
 | `--epub-fonts` | Comma-separated custom font paths |
 | `--epub-chapter-title` | Main chapter title (default: course title) |
 | `--epub-preview` | Open preview browser |
@@ -207,7 +230,7 @@ Title, author, language, description and cover default to the course header (`ti
 liaex -i README.md --format docx --output course
 ```
 
-Compatible with Word 2007+, LibreOffice Writer, Google Docs.
+Compatible with Word 2007+, LibreOffice Writer, Google Docs. Quizzes are printed like a worksheet as in the ePub, `<canvas>` drawings become images.
 
 | Option | Description |
 |--------|-------------|
@@ -224,7 +247,7 @@ Compatible with Word 2007+, LibreOffice Writer, Google Docs.
 | `--docx-page-number` | Add page numbers to footer |
 | `--docx-stylesheet` | Custom CSS path |
 | `--docx-theme` | `default`, `turquoise`, `blue`, `red`, `yellow` |
-| `--docx-timeout` | Render wait in ms (default: 15000) |
+| `--docx-timeout` | Extra wait in ms after rendering (default: none) |
 | `--docx-preview` | Open preview browser |
 
 ---
@@ -242,7 +265,7 @@ Generates a self-contained web package with `tincan.xml` manifest.
 | `--xapi-endpoint` | LRS endpoint URL |
 | `--xapi-auth` | Auth string (e.g., `"Basic dXNlcm5hbWU6cGFzc3dvcmQ="`) |
 | `--xapi-actor` | JSON actor string (default: anonymous) |
-| `--xapi-course-id` | Custom course identifier |
+| `--xapi-course-id` | Activity id of the course. Default: a random `https://liascript.github.io/course/<id>`, new on every export; an LMS launch replaces it with its own `activity_id`. Set a fixed id if a package will be replaced by a newer export, otherwise the LRS is asked for another activity and learners do not get their state back |
 | `--xapi-course-title` | Custom course title |
 | `--xapi-mastery-threshold` | Score threshold (default: 0.8) |
 | `--xapi-progress-threshold` | Progress threshold (default: 0.9) |
@@ -320,7 +343,7 @@ Exports LiaScript course metadata as JSON-LD or N-Quads (schema.org `Course`).
 | Option | Description |
 |--------|-------------|
 | `--rdf-preview` | Print to console instead of file |
-| `--rdf-format` | `jsonld` (default) or `n-quads` |
+| `--rdf-format` | `json-ld` (default) or `n-quads` |
 | `--rdf-url` | Set remote URL for local file input |
 | `--rdf-type` | Default `Course` — can be `EducationalResource`, etc. |
 | `--rdf-educationalLevel` | e.g., `beginner`, `intermediate`, `advanced` |

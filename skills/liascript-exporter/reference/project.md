@@ -188,6 +188,8 @@ liaex -i project.yaml --format project --output index --project-search
 
 All format-specific flags (`--pdf-*`, `--scorm-*`, `--epub-*`, …) can be passed alongside and apply to every course; per-course `arguments:` override them.
 
+Exception, forms: `--pdf-form` has to be a global flag next to `--project-generate-pdf`. As a per-course `arguments: - pdf-form: true` the PDF gets its fields and the survey submit buttons, but no check and solution buttons for quizzes. The same goes for `--epub-form`: in a project its quizzes only get their buttons when the run also has `--project-generate-pdf --pdf-form`.
+
 
 LMS options apply to every package of the project: `--project-generate-scorm12 --scorm-embed` gives Moodle-4-ready SCORM downloads for all courses (per course: `arguments:`).
 

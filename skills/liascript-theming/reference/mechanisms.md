@@ -209,5 +209,5 @@ Chrome may hold a request from the public liascript.github.io page to `localhost
 the user allows "local network access"; the page then sits at "Loading". Allow it (in
 Playwright: `context.grantPermissions(['local-network-access'], {origin: 'https://liascript.github.io'})`
 and load again), or use `--app` with a local build, or the LiaScript devserver
-(`npm install -g @liascript/devserver`, then `liascript-devserver -l -o`; see liascript-syntax
+(`npm install -g @liascript/devserver`, then `liascript-devserver -i README.md -l -o`; see liascript-syntax
 `reference/tooling.md`).

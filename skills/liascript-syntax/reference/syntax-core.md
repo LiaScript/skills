@@ -39,13 +39,13 @@ link:     https://cdn.example.com/lib.css
 | `comment` | Short abstract shown on the course card (first paragraph only). |
 | `attribute` | Attribution/license text shown in the info panel; repeatable, preserved across `import`. |
 | `repository` | Source repo URL, preserved even after SCORM export; also used to power the `edit` link. |
-| `edit` | A URL to an editable source, or `true` to auto-link the current doc to the LiveEditor. |
+| `edit` | A URL to an editable source, or `true` to auto-link the current doc to the LiveEditor (LiaEdit). |
 | `mode` | Default view: `Presentation`, `Slides`, or `Textbook`. User can still switch via the UI. |
 | `persistent` | `true` keeps a slide's DOM alive when navigating away (needed for scripts/widgets that must survive slide switches). Can also be set as a per-slide header. |
 | `script` | External JS URL(s) to load before the course renders; repeatable or multi-line. Write the key in uppercase, `SCRIPT:`, to load the URL as an ES module (`<script type="module">`). |
 | `link` | External CSS URL(s); repeatable or multi-line. |
 
-Other fields that exist but are less commonly needed: `base` (base URL against which relative paths of images, scripts etc. are resolved), `date`, `translation` (link to translated versions), `font` (paired with `link` to a webfont), `dark` (force dark/light), `classroom`, `sharing`, `translateWithGoogle`, `import` (pull in another course's macros/header — see `reference/interactivity.md`'s Using Macros, and the `liascript-templates` skill for authoring), `onload`/`style` (raw JS/CSS blocks in the header — see `reference/interactivity.md`), `formula` (KaTeX macros — see Comments, Footnotes, Math below).
+Other fields that exist but are less commonly needed: `base` (base URL against which relative paths of images, scripts etc. are resolved), `date`, `translation` (link to translated versions), `font` (paired with `link` to a webfont), `dark` (force dark/light), `tocDepth` (how many levels of the table of contents are open when the course starts, `1`–`6`, default `2`; the learner can change it in the settings), `classroom`, `sharing`, `translateWithGoogle`, `import` (pull in another course's macros/header — see `reference/interactivity.md`'s Using Macros, and the `liascript-templates` skill for authoring), `onload`/`style` (raw JS/CSS blocks in the header — see `reference/interactivity.md`), `formula` (KaTeX macros — see Comments, Footnotes, Math below).
 
 ## Structuring
 
@@ -98,7 +98,7 @@ _also italic_   __also bold__   ___also bold italic___
 ^superscript^
 ```
 
-Combine freely: `**bold _bold italic_**`, `*~italic strike~*`.
+Combine freely: `**bold _bold italic_**`, `*~italic strike~*`. Emphasis nests up to 5 levels. Lists, quotes, HTML elements, links and effects together nest up to 64 levels. Deeper markup is shown as text.
 
 **Caution:** each emphasis span (`**bold**`, `*italic*`, `~strike~`, etc.) must stay on one physical line. If the source line is hard-wrapped so the closing marker lands on the next physical line — e.g. `**how plants turn light into\nfood**` — the parser mis-reads it: stray literal asterisks leak into the rendered text and the wrapper can attach to the wrong substring. This only affects hard line breaks inside the raw Markdown source; a long line that your editor soft-wraps visually (no actual newline character) is fine. Keep each span on one physical line, however long that makes the line.
 
@@ -121,7 +121,7 @@ Links, media, and references (a mix of standard Markdown and LiaScript extension
 [preview-lia](https://raw.githubusercontent.com/org/repo/master/README.md)   <!-- rich course-preview card -->
 [qr-code](https://example.com)                    <!-- renders a QR code -->
 [Write me](mailto:you@example.com)   [Call me](tel:+491234567890)   <!-- also sms:, geo:, ... -->
-[Explain this simpler](agent:tutor/explain?level=easy)   <!-- AI-agent command, only in the DevServer; see reference/tooling.md -->
+[Explain this simpler](agent:tutor/explain?level=easy)   <!-- AI-agent command, only in the DevServer with the agent bridge; see reference/tooling.md -->
 
 ![alt text](img/photo.jpg "optional sub-title")   <!-- image -->
 ?[a horse](audio.mp3 "hear a horse")               <!-- audio -->
@@ -130,6 +130,8 @@ Links, media, and references (a mix of standard Markdown and LiaScript extension
 ```
 
 **Links to slides** — link to a heading, not to a slide number. `#5` always means the fifth slide and points elsewhere as soon as a slide is added before it. The heading anchor is built from the full heading text: formatting removed, lower case, `-` and runs of spaces become one `-`, punctuation stays. `## 3. Why do leaves fall?` is `#3.-why-do-leaves-fall?`, `## Brüche vergleichen` is `#brüche-vergleichen` (case is ignored, percent-encoding is decoded). Two headings with the same text share one anchor, and the link goes to the **first** of them — e.g. a course title and a chapter title that are equal. An anchor that matches no heading fails silently: a click on it does nothing. Inside the course these links are turned into slide numbers when the slide is rendered, so they always follow the current order. As a deep link from outside (`…/course/?<url>#summary`), a heading anchor works on the first visit; a learner who has opened the course before returns to their last visited slide instead. This is intended: the stored progress wins, so a learner who is further along is not sent back. A slide number is followed in both cases. A `<br>` in a heading counts as a space.
+
+**Brackets in a link text** — escape a `[` or `]` that belongs to the text: `[see \[1\]](https://example.com)`. Unescaped, the whole link is shown as text. Inline code, emphasis, formulas and images inside the link text need no escaping, so `` [`a[0]`](url) `` and `[![alt](img.png)](url)` work.
 
 **New tab** — every link except `#…` anchors opens in a new tab (external pages, files, other courses). These links tell screen readers so, but show no visual marker.
 
@@ -294,6 +296,8 @@ Test <q>**bold**</q> works inline too.
 </div>
 ```
 
+**Close every HTML element.** An opening tag without its closing tag is shown as text. If a closing tag of the same name follows anywhere later in the course, everything up to it belongs to this slide, including the headings in between: the following slides vanish from the table of contents and show up as sub-headings here. Only void elements (`<br>`, `<hr>`, `<img …>`, `<input …>`) stand alone.
+
 `<details>`/`<summary>` work as a native accordion. Wrap a block in `<lia-keep>...</lia-keep>` to have it passed through as raw HTML with no Markdown parsing and no indentation checking — useful for complex hand-written HTML like multi-row/rowspan tables.
 
 Horizontal rule: a line of 3+ dashes (`---`) preceded by a blank line — directly under a text line (no blank line), `---` turns that line into a Setext sub-heading instead; note that `***` is reserved by LiaScript for animation/fragment grouping (see `reference/interactivity.md`'s Multi-block animation), not a horizontal rule. `***` has a second, unrelated meaning too — it also delimits a quiz's solution block, see `reference/quizzes-surveys.md`'s Tweaks section.
@@ -349,6 +353,8 @@ Draft note, or an old attribute block to disable:
 style="color: red"
 --->
 ```
+
+**Caution:** a plain `<!-- ... -->` with a `#` in its text is not hidden, it shows up as text (`<!-- TODO: fix #12 -->`). A `#` inside a quoted attribute value is fine (`<!-- style="color: #c00" -->`). Notes belong in `<!--- --->`.
 
 **Caution:** an ignoreable comment ends at the first `-->`, not at `--->` (the closing `--->` works because it ends in `-->`). So never write `-->` inside an authoring note, not even when the note explains comments: the comment ends there and the rest of the note shows up as text.
 

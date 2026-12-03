@@ -26,6 +26,8 @@ This appears at step 2 and disappears at step 3.
 * as well as this one {1-2}{show ***first*** remove on __second__}
 ```
 
+The whole `{2}{…}` must stay on one physical line, like emphasis. If the source is hard-wrapped inside the braces, the animation is shown as text.
+
 **Multi-block animation** — group several Markdown blocks (paragraphs, tables, ...) under one step by surrounding them with lines of 3+ asterisks, with the animation definition above the opening line. A `<section>...</section>` wrapper in place of the two asterisk lines works the same way. Note `***` has a second, unrelated meaning as the quiz solution-block delimiter — see `reference/quizzes-surveys.md`'s Tweaks section.
 
 ```markdown
@@ -337,6 +339,7 @@ send.register("event-name", callback)
 send.dispatch("event-name", payload)
 ```
 
+- **Output limits** — the terminal keeps the last 249 messages. `console.stream` continues the previous stream message, of which the last 100,000 characters are kept. A program that prints more loses the beginning of its output.
 - **Async pattern** — end the run with `"LIA: wait"`, and call `send.lia(...)` once the async work finishes, with `"LIA: stop"` at the end or as a separate call. The Execute button is hidden while waiting.
 - **`"LIA: terminal"` + `send.handle`** — after Execute, an input line with a send button appears below the output; each submitted line goes to the `input` handler. <kbd>Shift</kbd>+<kbd>Enter</kbd> inserts a new line, Enter submits.
 - **`send.register`/`send.dispatch`** work across slides: a listener registered by a code block on one slide also receives events dispatched from another slide. Listeners are global and are never removed. **There is only one listener per event name**: a later `register` with the same name replaces the earlier one. A `dispatch` before anything is registered under that name is dropped, not queued, so the listener has to run first. Output of a listener (`console.log`, `send.lia`) goes to the terminal of the block that registered it, so it is not visible while that slide is not shown. To change something visible from another slide, change shared state instead, e.g. a `window` variable.
@@ -420,10 +423,12 @@ Two special block macros in the main header: `@onload ... @end` holds JavaScript
 A parameter that itself contains commas must be wrapped in backticks, otherwise it is split at the first comma:
 
 ```markdown
-@highlight(green, `simply, simply, green`)
+@highlight(green,`simply, simply, green`)
 ```
 
-A multi-line parameter can be passed inline by wrapping it in a triple-backtick block inside the parentheses (``@highlight(green, ```...```)``) — this works but reads badly in other Markdown viewers, so prefer a code-block parameter:
+The opening backtick must follow the `(` or `,` directly. After a space (``, `simply, …` ``) the backticks are not recognized and the value is split at the comma again. The same wrapping protects a `)` in a value, for example a nested call ``@outer(`@inner(x)`)``.
+
+A multi-line parameter can be passed inline by wrapping it in a triple-backtick block inside the parentheses (``@highlight(green,```...```)``) — this works but reads badly in other Markdown viewers, so prefer a code-block parameter:
 
 **Code-block parameter** — put the macro call in the fence's info string, after the language tag; the block's *content* becomes the macro's **last** parameter (the language tag only drives syntax highlighting in other viewers):
 
@@ -438,6 +443,8 @@ A multi-line parameter can be passed inline by wrapping it in a triple-backtick 
 **Escaping for use inside a JS string** — prefix with `'`: `@'input`, `@'input(1)`, `@'0`, or `@'MacroName(...)` backslash-escape the substituted value so it's safe to embed inside a JS template literal, per the official docs. Apply it once only; chaining escaped macros can double-escape special characters.
 
 **Debugging a call** without running it — prefix with an extra `@` (`@@MyMacro(args)`) to show its fully expanded output in a gray, read-only code block instead of executing it. The box shows the expansion exactly as text.
+
+**Macro calls shown as text** — if calls far down a long slide appear as plain `@Name(…)`, the slide has used up its expansion budget: all macros of one slide together may expand to 1,000,000 characters. Split the slide. The rule in detail is in the `liascript-templates` skill (Macro syntax, Parameters).
 
 For *authoring* your own macros/templates — the block/single-line macro syntax, `@uid`, the 13 established implementation patterns for wrapping a JS library, `LiaError` for editor annotations, and the full template file layout — see the `liascript-templates` skill; that content is not duplicated here.
 
@@ -590,7 +597,8 @@ This shows `1.234,50 €`.
 LIA.fetch(url, options)   // like fetch(), but resolves URLs relative to the course
 LIA.goto(5)               // jump to the slide with this index
 LIA.gotoNext(); LIA.gotoPrevious()
-LIA.settings              // read/change the user settings from JavaScript
+LIA.settings              // read/change the user settings from JavaScript,
+                          // e.g. LIA.settings.tocDepth = 3 (open levels of the table of contents)
 LIA.debug = true          // log every script error to the browser console
 LIA.focusOnMain = false   // don't move the focus to the main content on slide change
 LIA.scrollUpOnMain = false// don't scroll to the top on slide change

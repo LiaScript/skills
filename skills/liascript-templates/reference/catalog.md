@@ -1,6 +1,6 @@
 # Existing templates
 
-Repositories tagged with the GitHub topic `liascript-template` (snapshot 2026-11, year = last push). Before building a new template, check whether one of these already does the job. If it does, point the user to it; its `README.md` shows the `import:` line and the macros. If it covers only part of the request, propose a contribution to that repository or a small extra template that the course imports alongside it.
+Repositories tagged with the GitHub topic `liascript-template` (snapshot 2026-12, year = last push). Before building a new template, check whether one of these already does the job. If it does, point the user to it; its `README.md` shows the `import:` line and the macros. If it covers only part of the request, propose a contribution to that repository or a small extra template that the course imports alongside it.
 
 New templates appear all the time, so also search live:
 
@@ -18,12 +18,13 @@ curl -s 'https://api.github.com/search/repositories?q=topic:liascript-template&p
 | LiaTemplates/Pyodide | Python in the browser (Pyodide), 2026 |
 | LiaTemplates/Skulpt | Python tutorials with Skulpt, 2026 |
 | LiaTemplates/PyScript | PyScript, 2022 |
-| LiaTemplates/BiwaScheme | Scheme interpreter, 2025 |
+| LiaTemplates/BiwaScheme | Scheme: run and edit code, interactive terminal, async code with sleep and timers, 2026 |
 | LiaTemplates/Tau-Prolog | Prolog (Tau-Prolog), 2026 |
 | LiaTemplates/Curiosity-Prolog | Prolog (curiosity-driven), 2019 |
 | LiaTemplates/JSCPP | C++ interpreter JSCPP, 2019 |
-| LiaTemplates/Lua | Lua interpreter and VM, 2019 |
+| LiaTemplates/Lua | Lua interpreter and VM, 2026 |
 | LiaTemplates/qalb | Arabic Lisp dialect, 2026 |
+| LiaTemplates/elm-guida | Elm: compile and run programs, REPL (Guida compiler in the browser), 2026 |
 | LiaTemplates/ProcessingJS | Processing.js sketches, 2020 |
 | LiaTemplates/p5js | p5.js sketches, 2021 |
 | LiaTemplates/WebDev | HTML/CSS/JS web development, 2019 |
@@ -32,7 +33,8 @@ curl -s 'https://api.github.com/search/repositories?q=topic:liascript-template&p
 | LiaTemplates/BlocklyCode | Blockly blocks synced with Python/JS code, turtle graphics, step mode, 2026 |
 | jh-488/lia-blockly | Python ↔ Blockly blocks, 2026 |
 | LiaTemplates/ScratchBlocks | Scratch 3 blocks and stage in code blocks, 2026 |
-| LiaTemplates/ExplainGit | Interactive git visualisation, 2020 |
+| LiaTemplates/ExplainGit | Interactive git visualisation, 2026 |
+| LiaTemplates/linux-shell | Simulated Linux shell: file system, users and permissions, processes, services, packages, python3/nodejs/gcc, 2026 |
 
 ## Databases and queries
 
@@ -55,7 +57,7 @@ curl -s 'https://api.github.com/search/repositories?q=topic:liascript-template&p
 | LiaTemplates/plantUML | PlantUML diagrams, 2024 |
 | LiaTemplates/Tikz-Jax | TikZ to image, also live-coding, 2024 |
 | LiaTemplates/Vega | Vega visualisations, 2020 |
-| LiaTemplates/JSXGraph | Dynamic geometry and function plots, 2025 |
+| LiaTemplates/JSXGraph | Dynamic geometry and function plots, 2026 |
 | MINT-the-GAP/lia-coordinate | Interactive coordinate systems (JSXGraph), 2026 |
 | LiaTemplates/GGBScript | Subset of GeoGebra script, 2025 |
 | LiaTemplates/VTK | VTK scientific visualisation, 2020 |
@@ -69,10 +71,14 @@ curl -s 'https://api.github.com/search/repositories?q=topic:liascript-template&p
 | LiaTemplates/MicroBit-Simulator | micro:bit simulator, 2025 |
 | LiaTemplates/WebSerial | Code editor ↔ real device via Web Serial, 2025 |
 | LiaTemplates/DigiSim | Digital circuit simulation (SimcirJS), 2026 |
+| LiaTemplates/KarnaughMap | Karnaugh maps (2–4 variables): draw loops, read off DNF/CNF, compare with a minimal solution, 2026 |
+| LiaTemplates/Lia-Circuits | Build, switch and measure electric circuits in 2D, with pictures or circuit symbols, 2026 |
+| LiaTemplates/ROS2Sim | Simulated ROS 2 graph (Jazzy): terminals, turtlesim, tf, RViz, bags, TurtleBot3, 2026 |
 | LiaTemplates/mec2 | 2D mechanics / physics simulation, 2020 |
-| LiaTemplates/ChemfigJS | Molecular formulas like LaTeX chemfig, 2025 |
-| LiaTemplates/ChemmacrosJS | Chemistry notation like LaTeX chemmacros, 2025 |
+| herbigm/ChemfigJS | Molecular formulas like LaTeX chemfig, 2025 |
+| herbigm/ChemmacrosJS | Chemistry notation like LaTeX chemmacros, 2025 |
 | LiaTemplates/KekuleJS | Chemistry: molecules, editor, viewer (Kekule.js), 2026 |
+| LiaTemplates/Lia-ChemLab | Chemistry lab to experiment freely: add substances, measure, rewind the reaction; computed from thermodynamic data, SVG and 3D, 2026 |
 | LiaTemplates/PeriodicTable | Periodic table, 2021 |
 | LiaTemplates/jscad | Parametric 3D CAD (JSCAD), 2025 |
 | LiaTemplates/gcode-preview | G-code (3D printing) preview, 2025 |
@@ -121,3 +127,4 @@ curl -s 'https://api.github.com/search/repositories?q=topic:liascript-template&p
 | MINT-the-GAP/lia-navigation | Collapsible navigation with bookmarks, 2026 |
 | LiaTemplates/reference-jump | Jump to a section and highlight an element, 2026 |
 | LiaTemplates/CollaborativeDrawing | Shared whiteboards in a LiaScript classroom, 2026 |
+| edrys-labs/lia-edrys | Embed edrys modules in a course; also runs a LiaScript template as an edrys module, 2026 |

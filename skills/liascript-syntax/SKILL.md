@@ -27,7 +27,7 @@ LiaScript turns plain Markdown into interactive, offline-capable online courses,
 | `reference/interactivity.md` | Effects (animations, narration, voices, playback buttons, audio/video comments), executable code blocks, the `send`/JS API, script attributes and input widgets, calling macros | Making content interactive, executable, narrated or animated |
 | `reference/presentation-pattern.md` | Slides that work in all three modes: narration *before* its block, step 0, grouped steps, picture sequences with `{{n-m}}`, spoken-only remarks | Any course with animations or narration, especially slides that must also read well as a text |
 | `reference/visuals.md` | Table→chart, ASCII-art syntax, SVG, chart fine-tuning | Adding a chart or diagram |
-| `reference/tooling.md` | `liascript-devserver`, `agent:` links and the MCP bridge, `@liascript/exporter` overview, editors, publishing and hosting | Running, exporting or publishing a course; connecting it to an AI agent |
+| `reference/tooling.md` | `liascript-devserver` and `liamcp`, `agent:` links and the MCP bridge, `@liascript/exporter` overview, editors, publishing and hosting | Running, exporting or publishing a course; connecting it to an AI agent |
 | `reference/philosophy-patterns.md` | Philosophy and best-practice patterns: mode choice, accessibility, offline use, narrator voice, pinned imports | A design choice, not a syntax lookup |
 | `examples/course-template.md` | Complete tested course: narrated slides, picture sequence, read-aloud quiz with custom feedback, word bank, survey, agent link, with authoring notes | Starting a new course, or as a model for structure and narration |
 
@@ -36,7 +36,7 @@ LiaScript turns plain Markdown into interactive, offline-capable online courses,
 These fail silently — the course renders, just wrong. Check them first when reviewing or debugging:
 
 1. **Every heading `#`–`######` starts a new slide.** For headings inside a slide use Setext underlines or wrap them in `<section>` (`syntax-core.md`, Structuring).
-2. **Emphasis must stay on one physical line.** A hard line break inside `**…**` leaks asterisks (`syntax-core.md`, Text Formatting).
+2. **Emphasis and inline animations must stay on one physical line.** A hard line break inside `**…**` leaks asterisks, inside `{1}{…}` the braces show up as text (`syntax-core.md`, Text Formatting; `interactivity.md`, Effects).
 3. **A line starting with `- `, `1. `, `>` or `2019. ` inside a paragraph starts a new block** (`syntax-core.md`, Structuring).
 4. **No blank line between a quiz and its opening `***` solution line**, or the solution is always visible (`quizzes-surveys.md`, Tweaks).
 5. **Quiz options with blocks need exact indentation**: 8 spaces after `- [[X]] `/`- [(X)] `, 6 after a task's `- [ ] `. Too little ends the quiz (`quizzes-surveys.md`, Options with Markdown Blocks).
@@ -53,6 +53,7 @@ These fail silently — the course renders, just wrong. Check them first when re
 16. **`version: 0.x` never stores quiz state**; use `>= 1.0.0` for a published course (`syntax-core.md`, Meta-Header).
 17. **Link to a heading anchor, not a slide number**: `#5` breaks when a slide is inserted. `## 3. Why do leaves fall?` → `#3.-why-do-leaves-fall?`; equal headings share the anchor of the first, and an unknown anchor silently does nothing (`syntax-core.md`, Links to slides).
 18. **Name every `<script input=…>` with `aria-label`**, else a screen reader only hears "slider" or "checkbox" (`interactivity.md`, Naming inputs).
+19. **Close every HTML element.** An unclosed `<div>` is shown as text, and if a `</div>` follows on a later slide, all slides in between are merged into this one (`syntax-core.md`, HTML).
 
 ## Can LiaScript do this?
 
@@ -73,11 +74,12 @@ Many behaviors are configurable. Check this table and the matching reference bef
 | Word cloud | Of survey answers: one-line text survey in the classroom. From a table: `data-type="wordcloud"` (`visuals.md`) |
 | Read formulas aloud / own wording for a formula | Automatic in German and English; own text via `$…$<!-- aria-label="…" -->` (`syntax-core.md`, Math) |
 | YouTube/Vimeo video as narration | Yes: `!?[⏯](youtube-url&start=60&end=75)` in a `--{{n}}--` comment (`interactivity.md`) |
+| Open more or fewer levels of the table of contents | Yes: `tocDepth: 3` in the header, `1`–`6`, default `2` (`syntax-core.md`, Meta-Header) |
 | Learners take media offline | Yes, the learner chooses "Download media for offline use"; streams like YouTube are skipped (`tooling.md`) |
 | Narrated slides that also read as a text | Yes: `presentation-pattern.md`, `examples/course-template.md` |
 | Run code (JS, Python, SQL, …) | JS directly; other languages via templates (`liascript-templates` skill) |
 | Animated speaker/avatar for the narration | Via a template: `LIA.narrator.registerAvatar` (`liascript-templates` skill); per-step `data-*` annotations (`presentation-pattern.md`) |
-| Talk to an AI agent from the course | Yes, in the DevServer: `agent:` links (`tooling.md`) |
+| Talk to an AI agent from the course | Yes, in the DevServer with the agent bridge (`liamcp`): `agent:` links (`tooling.md`) |
 | Draw, vote or place markers together in a classroom | Via a template on `LIA.classroom.layer`, e.g. [CollaborativeDrawing](https://github.com/LiaTemplates/CollaborativeDrawing) (`liascript-templates` skill) |
 
 ## Cheatsheet

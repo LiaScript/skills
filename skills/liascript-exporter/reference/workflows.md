@@ -310,7 +310,7 @@ Use directly in a workflow without installing the exporter:
     path: '*.zip'
 ```
 
-Supported `format` values: `scorm1.2`, `scorm2004`, `pdf`, `web`, `ims`, `xapi`, `h5p`, `rdf`, `json`, `project` — for ePub, DOCX or Android install the CLI instead (§5.1 / Docker). Inputs use kebab-case (`scorm-mastery-score`, `pdf-print-background`, …); outputs are `output-file`, `file-size`, `format`, `success`.
+Supported `format` values: `scorm1.2`, `scorm2004`, `pdf`, `web`, `ims`, `xapi`, `h5p`, `rdf`, `json`, `project` — for ePub, DOCX or Android install the CLI instead (§5.1 / Docker). Inputs use kebab-case (`scorm-mastery-score`, `pdf-print-background`, `pdf-form`, `pdf-timeout`, …); outputs are `output-file`, `file-size`, `format`, `success`.
 
 Full documentation: [action/README.md](https://github.com/liascript/liascript-exporter/blob/HEAD/action/README.md)
 

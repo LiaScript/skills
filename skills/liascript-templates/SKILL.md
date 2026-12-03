@@ -26,7 +26,7 @@ A template is a normal LiaScript course (`README.md`) whose **header comment** d
 
 | File | Read when... |
 |---|---|
-| `reference/catalog.md` | **Before building a new template**: ~75 existing templates by subject, and how to search for newer ones. Recommend or extend an existing one instead of rebuilding it |
+| `reference/catalog.md` | **Before building a new template**: ~80 existing templates by subject, and how to search for newer ones. Recommend or extend an existing one instead of rebuilding it |
 | `reference/patterns.md` | Wrapping a library or building a widget: 13 copy-ready patterns (index below) and the event bus in detail |
 | `reference/npm-project.md` | The library is only on npm, or must be bundled with its dependencies |
 | `reference/classroom.md` | **Before writing any collaborative template**: full `LIA.classroom` API, visibility per mode, backends, complete example |
@@ -65,11 +65,12 @@ A template is a normal LiaScript course (`README.md`) whose **header comment** d
 ```
 
 **Parameters:**
-- `@0`, `@1`, … are positional, comma-separated at the call. A comma inside a value: wrap it in backticks `` `val, ue` ``.
+- `@0`, `@1`, … are positional, comma-separated at the call. A value with a comma or a `)` in it, also a nested call such as `@Inner(x)`, is wrapped in backticks: ``@Macro(first,`val, ue`)``. The backtick follows the `(` or `,` directly; after a space the value is split at the comma again.
 - **Code block as last parameter**: ```` ```lang @Macro(p0) ```` — the block content becomes the last argument.
 - **URL as last parameter**: `@[Macro(p0)](url)` — a relative URL is resolved to an absolute one.
 - **Escaped for JS strings**: `@'0`, `@'input` escape backslash, both quotes, backticks, newlines, tabs and `${`, so the value fits into `'…'`, `"…"` and `` `…` ``.
-- `@10` and higher are parameters of their own. Inserted values are not searched again, so a value containing `@1` stays as it is. An unknown `@name` in an argument (an e-mail address, CSS `@media`) stays as text. A recursive macro inside an argument stops the expansion there.
+- `@10` and higher are parameters of their own. Inserted values are not searched again, so a value containing `@1` stays as it is. An unknown `@name` in an argument (an e-mail address, CSS `@media`) stays as text.
+- **Expansion budget**: all macro expansions of one slide together may be 1,000,000 characters long (every call counts its expanded text plus 100). After that every further call on the slide stays as text, also of other macros. A macro that calls itself therefore ends instead of hanging. Keep macro bodies small: a widget with 20 kB of inline script in its macro body runs out after about 50 calls on a slide. Put the code into `script:` or `@onload` and let the macro only call it. A macro in a slide title may expand to 10,000 characters.
 
 **Built-in macros:**
 

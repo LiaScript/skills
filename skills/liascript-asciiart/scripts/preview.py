@@ -3,7 +3,7 @@
 
 usage: python3 preview.py INPUT.md OUT.png [--slide N] [--nth K] [--full] [--width PX]
 
-Unlike render.py, this runs the real LiaScript (via liascript-devserver) in
+Unlike render.py, this runs the real LiaScript (via the LiaScript DevServer) in
 headless chromium, so "…" verbatim parts - math, links, bold, quizzes, images -
 appear as they will in the course. Use it whenever a drawing contains "…".
 
@@ -17,7 +17,8 @@ saves the K-th drawing on the slide with its caption.
 --full     save the whole browser window instead of the drawing
 --width    browser width in px (default 1000)
 
-Needs liascript-devserver (npm install -g @liascript/devserver) and chromium.
+Needs the LiaScript DevServer (npm install -g @liascript/devserver; liamcp of
+@liascript/mcp works as well) and chromium.
 Uses only the Python standard library.
 """
 import base64
@@ -119,6 +120,20 @@ class WebSocket:
                 return data
 
 
+def devserver():
+    """The first DevServer binary that starts; a shim of a version manager may
+    be on the PATH without working."""
+    for name in ("liascript-devserver", "liadev", "liascript-mcp", "liamcp"):
+        if not shutil.which(name):
+            continue
+        try:
+            if subprocess.run([name, "--version"], capture_output=True, timeout=30).returncode == 0:
+                return name
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+    sys.exit("LiaScript DevServer not found: npm install -g @liascript/devserver")
+
+
 def browser():
     for name in ("chromium", "chromium-browser", "google-chrome", "chrome"):
         if shutil.which(name):
@@ -139,8 +154,7 @@ def main(argv):
             i += 1
     if len(args) != 2 or args[0] in ("-h", "--help"):
         sys.exit(__doc__)
-    if not shutil.which("liascript-devserver"):
-        sys.exit("liascript-devserver not found: npm install -g @liascript/devserver")
+    server = devserver()
 
     infile, outfile = Path(args[0]).resolve(), Path(args[1]).resolve()
     tmp = Path(tempfile.mkdtemp())
@@ -149,7 +163,7 @@ def main(argv):
         infile = tmp / "README.md"
 
     lia_port, dev_port = free_port(), free_port()
-    procs = [subprocess.Popen(["liascript-devserver", "-i", str(infile.parent), "-p", str(lia_port)],
+    procs = [subprocess.Popen([server, "-i", str(infile.parent), "-p", str(lia_port)],
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)]
     try:
         base = "http://localhost:%d" % lia_port

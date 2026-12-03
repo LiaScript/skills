@@ -51,9 +51,10 @@ version LiaScript ships.
 5. **If the drawing contains `"…"` verbatim** (math, links, quizzes, images),
    look at it in the real LiaScript as well:
    `python3 scripts/preview.py FILE.md OUT.png [--slide N] [--nth K]`
-   It serves the file with `liascript-devserver`, waits until LiaScript and its
+   It serves the file with the LiaScript DevServer, waits until LiaScript and its
    fonts are loaded and saves the drawing with its caption. Check that every
-   label sits next to what it names. Needs `liascript-devserver` and `chromium`.
+   label sits next to what it names. Needs `liascript-devserver` (or `liamcp`) and
+   `chromium`.
 6. Fix what looks wrong and repeat 3–5. Even careful drawings have off-by-one
    borders and letters turned into shapes; only the render shows them.
 

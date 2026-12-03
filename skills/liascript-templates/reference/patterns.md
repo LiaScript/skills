@@ -20,7 +20,7 @@ try {
 
 ### Pattern 2 — Async rendering with unique ID (mermaid, JSXGraph, Chat)
 ```markdown
-@mermaid: @mermaid_(@uid, ```@0```)   ← public shortcut injects a uid
+@mermaid: @mermaid_(@uid,```@0```)    ← public shortcut injects a uid; no space before the backticks
 
 @mermaid_
 <script run-once modify="false" style="display:block; background: white">
@@ -40,7 +40,7 @@ The `dist/index.js` below is produced by an npm build — see `npm-project.md`.
 ```markdown
 script: dist/index.js     ← bundles custom HTML element definitions
 
-@MyLib.render: @MyLib.renderWith( , ```@0```)
+@MyLib.render: @MyLib.renderWith( ,```@0```)
 
 @MyLib.renderWith
 <lia-keep>

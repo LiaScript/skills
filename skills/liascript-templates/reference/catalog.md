@@ -68,6 +68,7 @@ curl -s 'https://api.github.com/search/repositories?q=topic:liascript-template&p
 | Repository | What it does |
 |---|---|
 | LiaTemplates/AVR8js | Arduino (AVR) simulator, 2026 |
+| LiaTemplates/AVR-gcc | Compile Arduino sketches in the browser (avr-gcc as WebAssembly, core and common libraries) and flash them onto a real Uno, Nano, Mega, UNO WiFi Rev2 or Circuit Playground over Web Serial/WebHID, board detected by USB id, serial monitor, several files, 2026 |
 | LiaTemplates/MicroBit-Simulator | micro:bit simulator, 2025 |
 | LiaTemplates/WebSerial | Code editor ↔ real device via Web Serial, 2025 |
 | LiaTemplates/DigiSim | Digital circuit simulation (SimcirJS), 2026 |

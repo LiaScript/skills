@@ -59,7 +59,7 @@ window.MyLib = MyLib
 window.myHelper = (input) => { /* ... */ }
 ```
 Expose exactly what the macros reference — e.g. a `@MyLib.eval` macro that runs
-`window.MyLib.run(\`@input\`)`.
+`window.MyLib.run("@'input")`.
 
 ## Build & setup
 ```bash
@@ -75,7 +75,7 @@ template is broken for everyone importing it. Put `node_modules/` and `.parcel-c
 `.gitignore`; do **not** ignore `dist/`.
 
 ## Versioning
-Pin the npm dependency (`"mylib": "^1.0.0"`) so rebuilds are reproducible, and — per
+Commit `package-lock.json` so rebuilds are reproducible (`"^1.0.0"` alone allows newer versions), and — per
 Pattern 10 in `patterns.md` — offer consumers both a pinned
 import URL (a tag/commit) and the `master` URL. Credit the bundled library in the header
 `attribute:` field (see the skeleton in `SKILL.md`).

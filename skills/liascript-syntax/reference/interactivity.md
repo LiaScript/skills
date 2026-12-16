@@ -302,7 +302,7 @@ LiaScript runs two kinds of scripts, and they get **different `send` objects**:
 
 | Function | Code-block / quiz script | Standalone script |
 |---|---|---|
-| `send.lia(msg, details, ok)` | yes | yes |
+| `send.lia(…)` | `(msg, details, ok)` | `(msg, ok, details)` — other order |
 | `send.log(type, sep, list)`, `send.handle(...)` | yes | no |
 | `send.register(...)`, `send.dispatch(...)` | yes | yes (not with `worker`) |
 | `send.output(msg)`, `send.wait()`, `send.stop()`, `send.clear()` | no | yes |
@@ -319,6 +319,7 @@ LiaScript runs two kinds of scripts, and they get **different `send` objects**:
 send.lia("message")           // push output, keep running
 send.lia("message", [], true) // push output, mark as success (green)
 send.lia("message", [], false)// push output, mark as failure (red)
+send.lia("message", false)    // the same in a standalone script, but not colored
 send.lia("LIA: stop")         // push output and stop in one call
 
 send.lia("LIASCRIPT:\n## Heading\n...")  // parsed as LiaScript markup

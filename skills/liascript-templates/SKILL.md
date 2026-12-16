@@ -26,8 +26,8 @@ A template is a normal LiaScript course (`README.md`) whose **header comment** d
 
 | File | Read when... |
 |---|---|
-| `reference/catalog.md` | **Before building a new template**: ~80 existing templates by subject, and how to search for newer ones. Recommend or extend an existing one instead of rebuilding it |
-| `reference/patterns.md` | Wrapping a library or building a widget: 13 copy-ready patterns (index below) and the event bus in detail |
+| `reference/catalog.md` | **Before building a new template**: ~90 existing templates by subject, and how to search for newer ones. Recommend or extend an existing one instead of rebuilding it |
+| `reference/patterns.md` | Wrapping a library or building a widget: copy-ready patterns (index below) and the event bus in detail |
 | `reference/npm-project.md` | The library is only on npm, or must be bundled with its dependencies |
 | `reference/classroom.md` | **Before writing any collaborative template**: full `LIA.classroom` API, visibility per mode, backends, complete example |
 | `reference/narrator.md` | Following the narration (`lia-narrator` events) or showing an avatar |
@@ -38,7 +38,7 @@ A template is a normal LiaScript course (`README.md`) whose **header comment** d
 1. **Template versions stay below `1.0.0`** (`0.x.y`), a LiaTemplates convention: LiaScript always reloads a course below `1.0.0` instead of using its cached copy, so every importing course gets the latest fix. Never bump a template to `1.0.0`. LiaScript also stores no local state (quizzes, classroom layers) for courses below `1.0.0`, so the template's own demo starts empty after a reload. Test persistence in a separate course with `version: 1.0.0` that imports the template.
 2. **Never render a fixed `id` from a macro.** A second call on the same slide finds the first element. A public shortcut passes `@uid` to an internal macro: `@Plot.draw: @Plot.draw_(@uid)`, then `id="plot_@0"`.
 3. **Async scripts end with `"LIA: wait"`** and call `send.lia("LIA: stop")` when done. Without it the run counts as finished at once and errors in the promise are lost.
-4. **Insert user text into JS strings with `@'input` / `@'0`.** Plain `` `@input` `` breaks on a backtick, quote, backslash or `${`.
+4. **Insert user text into JS strings with `@'input` / `@'0`.** Plain `` `@input` `` breaks on a backtick, backslash or `${`.
 5. **An npm-bundled template must commit `dist/`.** LiaScript loads `script: dist/index.js` raw from the repository; an ignored `dist/` works locally and breaks for everyone importing it.
 6. **The event bus has one listener per name and no buffer.** Put the listening macro before the dispatching one on the slide, and build the event name from a parameter or `@uid`.
 7. **`@@` means two things**: in the header, `@@name` comments out a macro definition; in the course body, `@@Macro(args)` shows the expansion as text instead of running it — so nothing is drawn while it is there.
@@ -126,7 +126,8 @@ Every `<script>` gets its own `send`:
 "LIA: clear"       // clear the console
 
 send.lia("text")                       // output
-send.lia("text", [], true / false)     // success / failure
+send.lia("text", [], false)            // failure, in a code-block or quiz script:  (text, details, ok)
+send.lia("text", false)                // failure, in a standalone <script>:        (text, ok, details)
 send.lia("HTML: <b>bold</b>")          // render HTML
 send.liascript("## Heading\n…")        // render LiaScript (also "LIASCRIPT:" prefix)
 
@@ -140,6 +141,8 @@ send.handle("stop",  e => {…})         // user pressed stop
 send.register("name", payload => {…})  // event bus (also in standalone <script> tags)
 send.dispatch("name", payload)
 ```
+
+**The order of the `send.lia` arguments depends on the script.** A macro below a code block (`@Lib.eval`) or a quiz gets the first form. A macro that puts a bare `<script>` on the slide (`@Lib.render`, `@[Lib.load](url)`) gets the second; `[]` in second place there replaces your message by `Problem with the value at json.ok … Expecting a BOOL`. A failed standalone script is not colored either, so send `HTML: <span role="alert" …>` if the error has to stand out. Test the error case of every macro once.
 
 A listener can replace its own script result (`send.lia`, `send.html`, `send.liascript`) without running again, so it keeps its state; pattern 13 and the event bus details are in `reference/patterns.md`. Only `</script>` ends a script in a macro; `</` or quotes in a regex, comments and nested template strings are safe. A thrown error in a standalone `<script>` is shown with its kind (`ReferenceError: …`); `LiaError` marks lines in the editor (pattern 8).
 
@@ -169,7 +172,8 @@ A listener can replace its own script result (`send.lia`, `send.html`, `send.lia
 | 11 | File structure | skeleton below; npm layout in `reference/npm-project.md` |
 | 12 | Special built-in macros | `@uid`, `@input`, `@output` |
 | 13 | Widgets connected by events | `send.register` / `send.dispatch` |
-| 14 | Collaborative widget | `LIA.classroom.layer` |
+| 14 | Collaborative widget | `LIA.classroom.layer`; for one object everyone edits see `reference/classroom.md` |
+| 15 | Embedded editor in an iframe | draw.io and other tools with a `postMessage` protocol |
 
 ## Minimal template skeleton
 

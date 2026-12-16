@@ -94,6 +94,40 @@ In Summary and Details the values are encrypted with the peer's key, which only 
 - **Set `persistent: true`** in the header of a template that renders into the DOM (canvas, SVG). Otherwise the element is rebuilt when the slide is revisited, and the `on` callback writes into elements that no longer exist. Remove the callback with the returned function when a widget is torn down.
 - A layer can be used from `@onload` before the course database is open; loading waits for it.
 
+## One object everyone edits
+
+A layer belongs to one participant, but a diagram, a table or a board with cards is one object for all. Store in the own layer only what this participant changed, one record per part, and show the newest record of every part:
+
+```js
+const layer = LIA.classroom.layer('Board:' + id)
+const start = { a: 'Apple', b: 'Banana' }     // from the course text, the same for everyone
+let newest = new Map()
+
+function compose(layers) {
+  newest = new Map()
+  for (const l of layers) for (const r of l.values) {
+    const old = newest.get(r.k)
+    if (!old || r.t > old.t || (r.t === old.t && l.id > old.id)) newest.set(r.k, { ...r, id: l.id })
+  }
+  const state = { ...start }
+  for (const { k, v } of newest.values()) v === null ? delete state[k] : (state[k] = v)
+  return state
+}
+
+function change(k, v) {                       // v = null deletes the part
+  const t = Math.max(Date.now(), (newest.get(k)?.t || 0) + 1)
+  return layer.set([...layer.get().filter(r => r.k !== k), { k, v, t }])
+}
+
+layer.on(layers => render(compose(layers)))
+```
+
+- Choose small parts: two people can change different parts at the same time, for the same part the last change wins.
+- `t` is at least one higher than the record it replaces. With a plain `Date.now()` a participant whose clock is ahead could not be overruled by anyone.
+- Deleted parts stay as `null` records, otherwise the start object or an older record of someone else brings them back.
+- In Summary and Details everyone edits an own copy and only the owner sees the combined object. Say so in the template's README.
+- If an editor (`postMessage`, Pattern 15) reports only whole documents, compare with its previous state and write just the differences. Do not write back what came in from others, or every browser claims every change. [drawio](https://github.com/LiaTemplates/drawio) does this for shapes and connectors.
+
 ## Shared Yjs types (experimental)
 
 ```js
@@ -153,4 +187,4 @@ persistent: true
 @vote(How do you feel today?)
 ```
 
-Escape `name`: it is typed by other participants. A full drawing canvas with move, erase, undo, redo and an owner view, built only on layers, is the [CollaborativeDrawing](https://github.com/LiaTemplates/CollaborativeDrawing) template (layer version on `main`; versions before it used pubsub).
+Escape `name`: it is typed by other participants. A full drawing canvas with move, erase, undo, redo and an owner view, built only on layers, is the [CollaborativeDrawing](https://github.com/LiaTemplates/CollaborativeDrawing) template.

@@ -1,14 +1,21 @@
 # Existing templates
 
-Repositories tagged with the GitHub topic `liascript-template` (snapshot 2026-12, year = last push). Before building a new template, check whether one of these already does the job. If it does, point the user to it; its `README.md` shows the `import:` line and the macros. If it covers only part of the request, propose a contribution to that repository or a small extra template that the course imports alongside it.
-
-New templates appear all the time, so also search live:
+Repositories tagged with the GitHub topic `liascript-template` (snapshot 2026-12, year = last push). Before building a new template, check whether one of these already does the job. If it does, point the user to it; its `README.md` shows the macros. If it covers only part of the request, propose a contribution to that repository or a small extra template that the course imports alongside it.
 
 ```bash
-gh api -X GET search/repositories -f q='topic:liascript-template' -f per_page=100 \
+# read the header (macros) and the examples, HEAD is the default branch:
+curl -s https://raw.githubusercontent.com/OWNER/REPO/HEAD/README.md
+```
+
+Import it with `import: https://raw.githubusercontent.com/OWNER/REPO/BRANCH/README.md`, where `BRANCH` is the default branch (`main` or `master`) or a tag. Do not copy the import line from an older README unchecked: some have the form `https://github.com/liaTemplates/…/README.md`, which does not exist (404).
+
+New templates appear all the time, so also search live. `fork:true` is needed, GitHub leaves forks out otherwise:
+
+```bash
+gh api -X GET --paginate search/repositories -f q='topic:liascript-template fork:true' -f per_page=100 \
   --jq '.items[] | "\(.html_url)  \(.description)"'
-# without gh:
-curl -s 'https://api.github.com/search/repositories?q=topic:liascript-template&per_page=100'
+# without gh (100 per page, continue with &page=2):
+curl -s 'https://api.github.com/search/repositories?q=topic:liascript-template+fork:true&per_page=100'
 ```
 
 ## Programming languages and code execution
@@ -27,6 +34,7 @@ curl -s 'https://api.github.com/search/repositories?q=topic:liascript-template&p
 | LiaTemplates/elm-guida | Elm: compile and run programs, REPL (Guida compiler in the browser), 2026 |
 | LiaTemplates/ProcessingJS | Processing.js sketches, 2020 |
 | LiaTemplates/p5js | p5.js sketches, 2021 |
+| LiaTemplates/tiny-turtle | Turtle graphics in JavaScript on a canvas, optional command line, 2020 |
 | LiaTemplates/WebDev | HTML/CSS/JS web development, 2019 |
 | LiaTemplates/Algebrite | Computer algebra system (CAS), 2026 |
 | LiaScript/CodeRunner | Server that runs code snippets in many languages, 2026 |
@@ -55,6 +63,7 @@ curl -s 'https://api.github.com/search/repositories?q=topic:liascript-template&p
 |---|---|
 | LiaTemplates/mermaid_template | Mermaid diagrams, 2023 |
 | LiaTemplates/plantUML | PlantUML diagrams, 2024 |
+| LiaTemplates/drawio | draw.io / diagrams.net: show a diagram from a code block or a `*.drawio` file, edit its XML live, or the full draw.io editor, shared in a classroom, 2026 |
 | LiaTemplates/Tikz-Jax | TikZ to image, also live-coding, 2024 |
 | LiaTemplates/Vega | Vega visualisations, 2020 |
 | LiaTemplates/JSXGraph | Dynamic geometry and function plots, 2026 |
@@ -69,6 +78,7 @@ curl -s 'https://api.github.com/search/repositories?q=topic:liascript-template&p
 |---|---|
 | LiaTemplates/AVR8js | Arduino (AVR) simulator, 2026 |
 | LiaTemplates/AVR-gcc | Compile Arduino sketches in the browser (avr-gcc as WebAssembly, core and common libraries) and flash them onto a real Uno, Nano, Mega, UNO WiFi Rev2 or Circuit Playground over Web Serial/WebHID, board detected by USB id, serial monitor, several files, 2026 |
+| LiaTemplates/netswarm-simulator | Arduino sketches in an interpreter, serial output only, no board or pins (for those: AVR8js), 2019 |
 | LiaTemplates/MicroBit-Simulator | micro:bit simulator, 2025 |
 | LiaTemplates/WebSerial | Code editor ↔ real device via Web Serial, 2025 |
 | LiaTemplates/DigiSim | Digital circuit simulation (SimcirJS), 2026 |
@@ -107,6 +117,7 @@ curl -s 'https://api.github.com/search/repositories?q=topic:liascript-template&p
 
 | Repository | What it does |
 |---|---|
+| LiaTemplates/Random | Quiz bank: show a random selection of quizzes (or other blocks) on a slide, optionally only unsolved ones, 2020 |
 | LiaTemplates/Speech-Recognition-Quiz | Quizzes that check spoken text, 2025 |
 | MichaelMarkert/LiaScript_DragAndDrop_Template | Drag-and-drop exercises, 2025 |
 | MINT-the-GAP/lia-kachel | Drag-and-drop tile quizzes with touch support, 2026 |

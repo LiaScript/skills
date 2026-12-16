@@ -2,16 +2,19 @@
 
 Copy-ready patterns from the LiaTemplates ecosystem. Pick the one closest to the library you wrap.
 
+User text always goes in as `"@'input"` / `"@'1"`. A plain `` `@input` `` stops with `missing ) after argument list` as soon as the learner types a backtick.
+
 ### Pattern 1 — Synchronous interpreter (AlaSQL, BiwaScheme, Skulpt)
 ```markdown
 @MyLang.eval
 <script>
 try {
-  MyInterpreter.run(`@input`)
+  MyInterpreter.run("@'input")
   "LIA: stop"
 } catch(e) {
   let err = new LiaError(e.message, 1);
-  err.add_detail(0, e.name + ": " + e.message, "error", lineNum - 1, 0);
+  // e.line: wherever your library reports the line, counted from 1
+  err.add_detail(0, e.name + ": " + e.message, "error", (e.line || 1) - 1, 0);
   throw err;  // annotates editor with error location
 }
 </script>
@@ -25,15 +28,18 @@ try {
 @mermaid_
 <script run-once modify="false" style="display:block; background: white">
 async function draw() {
-    const { svg } = await mermaid.render('graphDiv_@0', `@1`);
-    send.lia("HTML: " + svg);
-    send.lia("LIA: stop")
+    const { svg } = await mermaid.render('graphDiv_@0', "@'1");
+    return svg
 }
 draw()
+  .then(svg => send.lia("HTML: " + svg))
+  .catch(e => send.lia(e.message, false))     // standalone script: (text, ok)
+  .finally(() => send.lia("LIA: stop"))
 "LIA: wait"
 </script>
 @end
 ```
+Without the `catch` the learner never sees the error and the script never gets its `"LIA: stop"`.
 
 ### Pattern 3 — Web components (ABCjs, JSXGraph)
 The `dist/index.js` below is produced by an npm build — see `npm-project.md`.
@@ -52,23 +58,21 @@ script: dist/index.js     ← bundles custom HTML element definitions
 
 @MyLib.evalWith
 <script>
-console.html(`<my-element @0>@input</my-element>`)
+const tmp = document.createElement('div')
+tmp.innerHTML = '<my-element @0></my-element>'
+tmp.firstChild.textContent = "@'input"        // escapes < and &
+console.html(tmp.innerHTML)
 "LIA: stop"
 </script>
 @end
 ```
-`<lia-keep>` prevents LiaScript from destroying the wrapped element on slide change.
+`<lia-keep>` prevents LiaScript from destroying the wrapped element on slide change. In `render` the code is a child of the element and therefore parsed as HTML: `a <b && c> d` arrives as `a  d`. That is fine for notations without `<`; otherwise draw it from a script (Pattern 2).
 
 ### Pattern 4 — Heavy runtime with global state (Pyodide, SQLite)
 ```markdown
 @onload
-window.myRuntime = null
+window.myRuntime = loadRuntime()       // keep the promise, not the result
 window.myRuntime_running = false
-
-async function initRuntime() {
-    window.myRuntime = await loadRuntime()
-}
-initRuntime()
 @end
 
 @Lang.eval: @Lang.eval_(@uid)          ← public, passes uid
@@ -83,7 +87,8 @@ if (window.myRuntime_running) {
     async function run() {
         const code = "@'input"   // backslash-escaped — safe in template literals
         try {
-            const result = await window.myRuntime.exec(code)
+            const runtime = await window.myRuntime   // a run started too early waits here
+            const result = await runtime.exec(code)
             send.lia(String(result))
         } catch(e) {
             console.error(e.message)
@@ -221,6 +226,39 @@ layer.on(layers => {
 ```
 Put `persistent: true` in the header so the canvas survives slide changes.
 
+### Pattern 15 — Embedded editor or app in an iframe (draw.io)
+For tools that offer an embed mode with a `postMessage` protocol. Read their documentation for the messages; `init` and `load` below are draw.io's.
+```markdown
+@Editor: @Editor_(@uid,```@0```)
+
+@Editor_
+<iframe id="editor_@0" title="Diagram editor" style="width: 100%; height: 60vh; border: 0"></iframe>
+<script modify="false">
+const ORIGIN = 'https://embed.example.com'
+const frame = document.getElementById('editor_@0')
+
+// the script runs again on every visit of the slide: remove the old listener
+window.MyEditor = window.MyEditor || {}
+if (window.MyEditor['@0']) window.MyEditor['@0'].abort()
+const ctl = window.MyEditor['@0'] = new AbortController()
+
+window.addEventListener('message', e => {
+  if (e.source !== frame.contentWindow || e.origin !== ORIGIN) return
+  const msg = JSON.parse(e.data)
+  if (msg.event === 'init')
+    frame.contentWindow.postMessage(JSON.stringify({ action: 'load', xml: "@'1" }), ORIGIN)
+}, { signal: ctl.signal })
+
+frame.src = ORIGIN + '/?embed=1'    // after the listener, otherwise "init" is missed
+""
+</script>
+@end
+```
+- **No `run-once`**: the iframe is rebuilt when the slide is visited again and needs its data again. Whatever the learner changed must be kept outside the iframe, e.g. in a classroom layer (`classroom.md`).
+- **Check `e.source` and `e.origin`**: several editors and other templates send messages to the same window.
+- **Set `frame.src` to change the page.** For a page of another origin `contentWindow.location.reload()` throws `Blocked a frame with origin …` and `contentDocument` is `null`. A `src=""` in the macro is such a case too, it loads the folder of the course.
+- The page must allow being embedded (no `X-Frame-Options`, no restrictive `frame-ancestors`) and it needs a connection: say so in the template's README.
+
 ## The event bus in detail
 
 **Events between code blocks and `<script>` tags** — standalone `<script>` tags have `send.register`/`send.dispatch` too, with the same global event names as code blocks (not in `worker` scripts). A listening script can replace its own result from the handler (`send.lia`, `send.html`, `send.liascript`) without being executed again, so it keeps its state. That makes it easy for a template to chain widgets: one macro renders a listener, another dispatches to it. One listener per name, a later `register` replaces the earlier one, so build the name from `@uid` or a parameter when a macro can appear several times.
@@ -231,5 +269,14 @@ Put `persistent: true` in the header so the canvas survives slide changes.
 - **Independent of the script's run.** `send.register`/`send.dispatch` use one global handler, so a script that has already returned can still dispatch later, e.g. from an `onclick` handler it set up.
 - **Synchronous.** `dispatch` calls the listener directly and returns `undefined`; an exception in the listener is thrown in the dispatching script. Wrap risky listener code in `try`/`catch`.
 - **Output goes to the registering block.** `console.log`/`send.lia` in a listener write to the terminal or result of the script that registered it, not to the dispatcher. See Pattern 13 for a template built on this.
+
+**Scripts start on a timer, not after rendering.** The element next to a script is normally there, but there is no guarantee: DigiSim got `document.getElementById(...) is null` in slower browsers. If a macro draws exactly once into an element, retry for a moment instead of failing:
+```js
+(function draw(tries) {
+  const div = document.getElementById('sim_@0')
+  if (div) render(div)
+  else if (tries < 100) setTimeout(() => draw(tries + 1), 50)
+})(0)
+```
 
 **Script bodies** — only `</script>` ends a `<script>` in a macro. `</` in a regex or comment, quotes in a regex, nested template strings and unclosed string literals do not cut the script.

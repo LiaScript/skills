@@ -23,6 +23,8 @@
 
 `mode: Presentation` or `Slides` for content the audience follows at the author's pace (a lecture, a guided demo): reveals and narration happen click by click. `mode: Textbook` for longer, reference-style or self-paced content: nothing is gated, and `--{{n}}--` narration turns into visible text. Presentation and Slides differ only in where narration appears (hidden vs. speaker-notes panel). Build so that all three work — see `presentation-pattern.md`.
 
+The header's `mode:` is applied **every time** the course is opened and overrides what the learner chose last time. So for one course that is presented in class and read at home, leave `mode:` out: a first visit opens in Textbook, and afterwards LiaScript remembers everyone's own choice. The presenter switches to Presentation once. With `mode: Presentation`, learners at home would have to switch again on every visit.
+
 ### Accessibility: give every visual cue a text equivalent
 
 The official docs admit that "not all of the previous examples we have shown were perfect in the sense of accessibility … they might not be perfectly for people that require a screen-reader". Mitigate it:

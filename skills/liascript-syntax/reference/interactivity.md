@@ -222,6 +222,15 @@ result
 <script>@input</script>
 ````
 
+If the code prints with `console.log` as its last statement, the terminal shows an extra `undefined`. Add `"LIA: stop"` as the last line of the script. The value of the last expression is then no longer shown:
+
+```markdown
+<script>
+@input
+"LIA: stop"
+</script>
+```
+
 Each run of edited code is saved as a new version; the user can step back and forth between versions (editing an older version appends a new one).
 
 **Fences inside code:** only a line that starts with backticks closes a code block. Three backticks *within* a line of code (e.g. a JS string that builds Markdown, `` "```js" ``) do not end the block, and a `~~~` line does not close a backtick block.
@@ -582,6 +591,32 @@ AND
 ```
 
 Toggling either checkbox updates the combining script live. If two scripts reference each other's output (a cycle), give both a `default` value; without it the first calculation has nothing to read and fails with a `TypeError`.
+
+The value is inserted as plain text, exactly as displayed. Let a slider that feeds other scripts output a bare number and write the unit next to it: `8 days` would be a `SyntaxError` in `` const t = @input(`t`) ``.
+
+**Slider with a live value and chart** — the result goes into a `lia-chart` (`reference/visuals.md`, Custom Diagrams with ECharts). `input-always-active` shows the slider from the start, and `aria-live` is meant to make screen readers announce the new value:
+
+```markdown
+Elapsed time in days: <script input="range" input-always-active modify="false" min="0" max="60" value="8" output="t" aria-label="elapsed time in days">@input</script>
+
+<!-- aria-live="polite" -->
+**Remaining mass:** <script modify="false">(100 * 0.5 ** (@input(`t`) / 8)).toFixed(1) + " mg"</script>
+
+<script style="display: block" modify="false">
+const t = @input(`t`);
+const mass = x => 100 * 0.5 ** (x / 8);
+const data = Array.from({length: 61}, (_, x) => [x, mass(x)]);
+const option = {
+  animation: false,
+  xAxis: { type: "value", name: "days" },
+  yAxis: { type: "value", name: "mg" },
+  series: [{ type: "line", data, showSymbol: false }, { type: "scatter", data: [[t, mass(t)]] }]
+};
+`HTML: <lia-chart style="display: block; height: 400px" aria-label="Decay curve, ${mass(t).toFixed(1)} mg after ${t} days" option='${JSON.stringify(option)}'></lia-chart>`
+</script>
+```
+
+Keep the `;` before a line that starts with a backtick. Without it, JavaScript reads the template string as a call of the line above (`TypeError: … is not a function`).
 
 **Internationalization API** — `format="..."` (`number`, `datetime`, `list`, `relativetime`, `pluralrules`) applies a `locale`-aware `Intl.*` formatter to the script's output, for display only (the `@input` value seen by connected scripts is unchanged). `format="number" locale="de-DE"` shows `1234.5` as `1.234,5`. The `Intl` options are passed as attributes, e.g. `maximumFractionDigits="2"`, `currencyDisplay="name"`. For `Intl.NumberFormat`'s `style` option use `localeStyle`, because `style` is reserved for CSS. Any spelling of these names works, also lowercase (`localestyle`, `maximumfractiondigits`):
 

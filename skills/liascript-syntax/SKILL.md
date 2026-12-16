@@ -50,7 +50,7 @@ These fail silently — the course renders, just wrong. Check them first when re
 13. **External CSS/JS is not bundled**: animate.css classes, fonts and libraries need a `link:`/`script:` entry first (`interactivity.md`, Effects).
 14. **Raw `<svg>` must not be fenced**, and an `ascii` fence must start at the left margin (`visuals.md`).
 15. **A table without enough numeric columns gets no chart**, not even the toggle; truth tables (only 0/1) and single rows with zeros stay tables too. Force a chart with `data-type` (`visuals.md`, How the type is guessed).
-16. **`version: 0.x` never stores quiz state**; use `>= 1.0.0` for a published course (`syntax-core.md`, Meta-Header).
+16. **`version: 0.x` never stores quiz state**; use `>= 1.0.0` for a published course. Editors, the DevServer and a plain web export store no answers in any version (`quizzes-surveys.md`).
 17. **Link to a heading anchor, not a slide number**: `#5` breaks when a slide is inserted. `## 3. Why do leaves fall?` → `#3.-why-do-leaves-fall?`; equal headings share the anchor of the first, and an unknown anchor silently does nothing (`syntax-core.md`, Links to slides).
 18. **Name every `<script input=…>` with `aria-label`**, else a screen reader only hears "slider" or "checkbox" (`interactivity.md`, Naming inputs).
 19. **Close every HTML element.** An unclosed `<div>` is shown as text, and if a `</div>` follows on a later slide, all slides in between are merged into this one (`syntax-core.md`, HTML).
@@ -76,7 +76,8 @@ Many behaviors are configurable. Check this table and the matching reference bef
 | YouTube/Vimeo video as narration | Yes: `!?[⏯](youtube-url&start=60&end=75)` in a `--{{n}}--` comment (`interactivity.md`) |
 | Open more or fewer levels of the table of contents | Yes: `tocDepth: 3` in the header, `1`–`6`, default `2` (`syntax-core.md`, Meta-Header) |
 | Learners take media offline | Yes, the learner chooses "Download media for offline use"; streams like YouTube are skipped (`tooling.md`) |
-| Narrated slides that also read as a text | Yes: `presentation-pattern.md`, `examples/course-template.md` |
+| Narrated slides that also read as a text | Yes: `presentation-pattern.md`, `examples/course-template.md`. Presented in class and read at home: leave `mode:` out, it resets the learner's choice on every opening (`philosophy-patterns.md`) |
+| Get the survey answers of learners at home | Not with a plain course link. Live classroom (anonymous), or SCORM/xAPI export into an LMS/LRS (`quizzes-surveys.md`, Survey Types) |
 | Run code (JS, Python, SQL, …) | JS directly; other languages via templates (`liascript-templates` skill) |
 | Animated speaker/avatar for the narration | Via a template: `LIA.narrator.registerAvatar` (`liascript-templates` skill); per-step `data-*` annotations (`presentation-pattern.md`) |
 | Talk to an AI agent from the course | Yes, in the DevServer with the agent bridge (`liamcp`): `agent:` links (`tooling.md`) |

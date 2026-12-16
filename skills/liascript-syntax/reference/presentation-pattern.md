@@ -12,7 +12,7 @@ A complete, tested example course in this style: `examples/course-template.md`.
 | Presentation | revealed click by click | spoken, not shown |
 | Slides | revealed click by click | spoken and shown as speaker notes: a side panel on wide screens, below the slide on narrower ones |
 
-`mode:` in the header only sets the default; learners can switch. So every slide must work in all three.
+Learners can switch at any time, so every slide must work in all three. A `mode:` in the header resets their choice each time the course is opened; leave it out for a course used both in class and at home (`philosophy-patterns.md`, Choose the mode by pacing).
 
 ## The core rule: narration *before* its block
 
@@ -44,6 +44,24 @@ Dogs make even more sounds.
 - **Textbook:** each explanation stands directly before its picture, quote or list, like an introducing sentence. The result is a normal text (explanation → image → explanation → quote → explanation → list), not a page with all explanations piled up at the top or bottom.
 
 Never collect the narration of a slide in one place (all `--{{n}}--` at the end, or all at the start). In Presentation mode nobody notices, but in Textbook mode the page falls apart into a list of visuals followed by a wall of text.
+
+**Bullet points one by one:** give every point its own list with its own `{{n}}`, each right after its narration. An indented marker after a list is safe, it does not become part of the last item:
+
+```markdown
+                    --{{1}}--
+Many people can work on a database at the same time.
+
+                      {{1}}
+* many users at the same time
+
+                    --{{2}}--
+A database checks your data before it is stored.
+
+                      {{2}}
+* rules that protect your data
+```
+
+Do not use the inline form `* {1}{many users}` for this: the text is hidden, but all bullet dots are visible from the start.
 
 ## Step 0: the static frame
 
@@ -91,6 +109,8 @@ Enter a room name and connect.
           {{2}}
 ![Form](img/step-3.png)
 ```
+
+To give a picture a caption, put both into a `***` block under the `{{n-m}}` marker (see Several blocks under one step).
 
 In Presentation mode exactly one picture is visible at a time. In Textbook mode all pictures appear one below the other, each preceded by its explanation — a step-by-step guide. Only use `{{n-m}}` for content that still makes sense when every stage is shown together; never to "correct" something shown earlier, because Textbook mode shows both versions.
 

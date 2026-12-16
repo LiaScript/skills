@@ -40,7 +40,7 @@ link:     https://cdn.example.com/lib.css
 | `attribute` | Attribution/license text shown in the info panel; repeatable, preserved across `import`. |
 | `repository` | Source repo URL, preserved even after SCORM export; also used to power the `edit` link. |
 | `edit` | A URL to an editable source, or `true` to auto-link the current doc to the LiveEditor (LiaEdit). |
-| `mode` | Default view: `Presentation`, `Slides`, or `Textbook`. User can still switch via the UI. |
+| `mode` | Default view: `Presentation`, `Slides`, or `Textbook`. Applied on every opening; the user can switch via the UI, but only until the course is opened again. Without it: `Textbook` on the first visit, then the last used mode. |
 | `persistent` | `true` keeps a slide's DOM alive when navigating away (needed for scripts/widgets that must survive slide switches). Can also be set as a per-slide header. |
 | `script` | External JS URL(s) to load before the course renders; repeatable or multi-line. Write the key in uppercase, `SCRIPT:`, to load the URL as an ES module (`<script type="module">`). |
 | `link` | External CSS URL(s); repeatable or multi-line. |
@@ -77,7 +77,7 @@ Content that stays on this slide.
 </section>
 ```
 
-Sub-headings that should not appear in the table of contents can use Setext-style underlines instead of `#`:
+Sub-headings that should not appear in the table of contents can use Setext-style underlines instead of `#`. `===` is one level below the slide's heading, `---` two levels:
 
 ```markdown
 ## Section Title

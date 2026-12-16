@@ -336,11 +336,11 @@ else { false }
 </script>
 ```
 
-(`@input` is the index of the selected option, `-1` while nothing is selected. See Associated script under Tweaks for the other quiz types.)
+(`@input` is the index of the selected option in the source, also with `data-randomize`. Learners can press "check" with nothing selected, then it is `-1`. See Associated script under Tweaks for the other quiz types.)
 
 Such a rejection is **not counted as a trial**: the check button's counter does not go up, and `data-max-trials` and the trial-based `data-solution-button="n"`/`data-hint-button="n"` do not advance. Return plain `false` when the attempt should count. A bare `throw "text"` (a string, not an `Error`) shows `undefined`.
 
-**Locking the solution away:** `data-solution-button="off"` removes the "show solution" button. A `***` solution block (see Tweaks), e.g. a reward picture, then only appears once the quiz is solved. Do not combine this with `data-max-trials`: after the last trial the quiz is resolved automatically and the solution block is shown anyway.
+**Locking the solution away:** `data-solution-button="off"` removes the "show solution" button. A `***` solution block (see Tweaks), e.g. a reward picture, then only appears once the quiz is solved. Do not add `data-max-trials` if the solution must stay locked: after the last trial the quiz is resolved automatically and the solution block is shown anyway. For "n tries, then show the solution, no giving up" the combination is exactly right.
 
 **Feedback for surveys:** surveys have no `data-text-*` attributes. Their submit/"thank you" texts are fixed per language. Only CSS can change them (see the `liascript-theming` skill).
 
@@ -389,6 +389,19 @@ setTimeout(function(){
 </script>
 ```
 
+**Accepting a range of numbers** — with decimal comma or point and an optional unit. The script alone decides; the text in `[[…]]` is only what "show solution" fills in:
+
+```markdown
+How much is left after 20 days?
+
+[[17.7 mg]]
+<script>
+const m = `@input`.trim().match(/^(\d+(?:[.,]\d+)?)\s*(?:mg)?$/i);
+const x = m ? Number(m[1].replace(",", ".")) : NaN;
+x >= 17.5 && x <= 17.9
+</script>
+```
+
 **Hiding the solution from the source** — compare against an encoded value, so the answer isn't readable in the raw Markdown. Wrap it in a macro to reuse it (`@0` is the first macro parameter):
 
 ```markdown
@@ -429,7 +442,7 @@ if ("@input(`quiz:37+15`)" == "42") {
 
 ## Survey Types
 
-Surveys reuse quiz syntax but without a right answer: brackets contain option identifiers/placeholders instead of a solution, and the UI shows a single "Submit" button (no check or hint buttons, no trials). A survey can have a `***` solution block, shown once it is submitted (see Survey Solution Block below). The `@input`/scripting mechanics from quizzes still apply, see Surveys and Scripting below.
+Surveys reuse quiz syntax but without a right answer: brackets contain option identifiers/placeholders instead of a solution, and the UI shows a single "Submit" button (no check or hint buttons, no trials). With a plain course link nobody receives the answers: they stay in the learner's browser. Teachers see them in a live classroom (anonymously, see Classroom Experience) or in an LMS/LRS with a SCORM or xAPI export (`liascript-exporter` skill). Say so when someone plans to collect feedback from home. A survey can have a `***` solution block, shown once it is submitted (see Survey Solution Block below). The `@input`/scripting mechanics from quizzes still apply, see Surveys and Scripting below.
 
 ### Text-Inputs
 

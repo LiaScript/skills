@@ -42,7 +42,12 @@ A template is a normal LiaScript course (`README.md`) whose **header comment** d
 5. **An npm-bundled template must commit `dist/`.** LiaScript loads `script: dist/index.js` raw from the repository; an ignored `dist/` works locally and breaks for everyone importing it.
 6. **The event bus has one listener per name and no buffer.** Put the listening macro before the dispatching one on the slide, and build the event name from a parameter or `@uid`.
 7. **`@@` means two things**: in the header, `@@name` comments out a macro definition; in the course body, `@@Macro(args)` shows the expansion as text instead of running it — so nothing is drawn while it is there.
-8. **A slide that is left loses its DOM**, and a `run-once` script does not run again to refill a `<div>` or `<canvas>`: the widget is empty after a revisit. Let such a script run on every visit and keep the state outside of the DOM (an object on `window`, a classroom layer), or return the widget as the result of the script (`"HTML: <my-element …>"`, pattern 3). `persistent: true` is meant to keep the DOM, but currently the slide is rebuilt nevertheless, so do not rely on it. `<lia-keep>` does not help either, it only passes its content on as raw HTML. Loops, sounds and 3D viewers have to be stopped, see pattern 16.
+8. **A slide that is left loses its DOM**, and a `run-once` script does not run again to refill a `<div>` or `<canvas>`: the widget is empty after a revisit. Choose one:
+   - return the widget as the result of the script (`"HTML: <my-element …>"`, pattern 3),
+   - let the script run on every visit and keep the state outside of the DOM (an object on `window`, a classroom layer),
+   - keep the DOM with `persistent: true`, in the header of the template (applies to every course that imports it, unless the course sets `persistent` itself) or for one slide in a comment of several lines below its title. Such a slide stays in the page, only hidden: scripts without `run-once` still run on every visit and meet their old content, and loops, sounds and 3D viewers go on (pattern 16).
+
+   `<lia-keep>` does not help, it only passes its content on as raw HTML.
 9. **Widgets that use arrow keys** must call `event.preventDefault()` or carry a role like `slider` or `grid`; otherwise the arrow keys switch slides.
 10. **Collaborative state goes into a layer, never only into pubsub**, and layer names start with the template name: `LIA.classroom.layer('PinBoard:' + id)` (`reference/classroom.md`).
 
@@ -95,6 +100,7 @@ script:    https://cdn.example.com/lib.min.js
            ./local.js                  ← one URL per line, indented
 link:      https://cdn.example.com/style.css
 attribute: [LibName](url) by Author is licensed under [MIT](url)
+persistent: true                       ← only if rendered DOM must survive slide changes
 
 @onload
 window.myLib = {}                      ← runs once before the course loads

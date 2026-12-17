@@ -282,25 +282,36 @@ frame.src = ORIGIN + '/?embed=1'    // after the listener, otherwise "init" is m
   ```
 
 ### Pattern 16 — Stop what keeps running when the slide is left (p5js, Pannellum)
-Leaving a slide removes its elements, but not an animation loop, a timer, a sound or a WebGL viewer. A plain `requestAnimationFrame` loop in a macro goes on in the background, and every further visit starts one more. A small custom element gets told when it leaves the page:
+Leaving a slide removes its elements, with `persistent: true` it only hides them. An animation loop, a timer, a sound or a WebGL viewer goes on in both cases, and a plain `requestAnimationFrame` loop in a macro starts once more with every visit. A small custom element notices both:
 ```markdown
 @onload
 if (!customElements.get('my-anim')) customElements.define('my-anim', class extends HTMLElement {
-  connectedCallback() {                       // slide shown
-    const canvas = this.appendChild(document.createElement('canvas'))
-    const loop = () => { /* draw on canvas */ this.frame = requestAnimationFrame(loop) }
-    loop()
+  connectedCallback() {
+    this.style.display = 'block'
+    this.canvas = this.appendChild(document.createElement('canvas'))
+    // shown, hidden or scrolled out of view
+    this.seen = new IntersectionObserver(e => e.at(-1).isIntersecting ? this.start() : this.stop())
+    this.seen.observe(this)
   }
-  disconnectedCallback() {                    // slide left
-    cancelAnimationFrame(this.frame)          // or: viewer.destroy(), audio.pause(), clearInterval(…)
+  disconnectedCallback() {                    // removed from the page
+    this.seen.disconnect()
+    this.stop()
     this.replaceChildren()
   }
+  start() {
+    this.stop()
+    const loop = () => { /* draw on this.canvas */ this.frame = requestAnimationFrame(loop) }
+    loop()
+  }
+  stop() { cancelAnimationFrame(this.frame) }
 })
 @end
 
 @anim: <script run-once modify="false" style="display: block">"HTML: <my-anim></my-anim>"</script>
 ```
-`run-once` is fine here: LiaScript shows the stored result again and the element starts anew. Keep what the learner did in an object on `window` or in a classroom layer, and read it in `connectedCallback`. Browsers allow only a limited number of WebGL contexts per page, so viewers have to be destroyed, not only hidden.
+- `run-once` is fine here: LiaScript shows the stored result again and the element starts anew. Keep what the learner did in an object on `window` or in a classroom layer, and read it in `connectedCallback`.
+- **Sound** should not stop when the learner scrolls. Use a `ResizeObserver` instead, a hidden element has no width: `new ResizeObserver(() => { if (!this.offsetWidth) this.audio.pause() })`.
+- **WebGL viewers** have to be destroyed in `disconnectedCallback` (`viewer.destroy()`), browsers allow only a limited number of WebGL contexts per page.
 
 ### Pattern 17 — Dark mode (mermaid, Vega)
 In dark mode `<html>` has the class `lia-variant-dark`; the terminal below a code block (`.lia-code-terminal`) is black in both modes. CSS follows by itself, a library that draws with fixed colors has to draw again:

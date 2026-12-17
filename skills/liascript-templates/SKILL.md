@@ -42,7 +42,7 @@ A template is a normal LiaScript course (`README.md`) whose **header comment** d
 5. **An npm-bundled template must commit `dist/`.** LiaScript loads `script: dist/index.js` raw from the repository; an ignored `dist/` works locally and breaks for everyone importing it.
 6. **The event bus has one listener per name and no buffer.** Put the listening macro before the dispatching one on the slide, and build the event name from a parameter or `@uid`.
 7. **`@@` means two things**: in the header, `@@name` comments out a macro definition; in the course body, `@@Macro(args)` shows the expansion as text instead of running it — so nothing is drawn while it is there.
-8. **DOM that must survive a slide change** needs `<lia-keep>` around it or `persistent: true` in the header. A template's `persistent: true` applies to every course that imports it, unless the course sets `persistent` itself.
+8. **A slide that is left loses its DOM**, and a `run-once` script does not run again to refill a `<div>` or `<canvas>`: the widget is empty after a revisit. Let such a script run on every visit and keep the state outside of the DOM (an object on `window`, a classroom layer), or return the widget as the result of the script (`"HTML: <my-element …>"`, pattern 3). `persistent: true` is meant to keep the DOM, but currently the slide is rebuilt nevertheless, so do not rely on it. `<lia-keep>` does not help either, it only passes its content on as raw HTML. Loops, sounds and 3D viewers have to be stopped, see pattern 16.
 9. **Widgets that use arrow keys** must call `event.preventDefault()` or carry a role like `slider` or `grid`; otherwise the arrow keys switch slides.
 10. **Collaborative state goes into a layer, never only into pubsub**, and layer names start with the template name: `LIA.classroom.layer('PinBoard:' + id)` (`reference/classroom.md`).
 
@@ -69,6 +69,7 @@ A template is a normal LiaScript course (`README.md`) whose **header comment** d
 - **Code block as last parameter**: ```` ```lang @Macro(p0) ```` — the block content becomes the last argument.
 - **URL as last parameter**: `@[Macro(p0)](url)` — a relative URL is resolved to an absolute one.
 - **Escaped for JS strings**: `@'0`, `@'input` escape backslash, both quotes, backticks, newlines, tabs and `${`, so the value fits into `'…'`, `"…"` and `` `…` ``.
+- **`@` plus a digit is always a parameter**, also in an npm URL: in a macro with two parameters `lib@1.3.2` becomes `lib` + second parameter + `.3.2`. Write `lib\x401.3.2` in JavaScript strings, or load the file in `script:`/`@onload`, where nothing is replaced.
 - `@10` and higher are parameters of their own. Inserted values are not searched again, so a value containing `@1` stays as it is. An unknown `@name` in an argument (an e-mail address, CSS `@media`) stays as text.
 - **Expansion budget**: all macro expansions of one slide together may be 1,000,000 characters long (every call counts its expanded text plus 100). After that every further call on the slide stays as text, also of other macros. A macro that calls itself therefore ends instead of hanging. Keep macro bodies small: a widget with 20 kB of inline script in its macro body runs out after about 50 calls on a slide. Put the code into `script:` or `@onload` and let the macro only call it. A macro in a slide title may expand to 10,000 characters.
 
@@ -94,7 +95,6 @@ script:    https://cdn.example.com/lib.min.js
            ./local.js                  ← one URL per line, indented
 link:      https://cdn.example.com/style.css
 attribute: [LibName](url) by Author is licensed under [MIT](url)
-persistent: true                       ← only if rendered DOM must survive slide changes
 
 @onload
 window.myLib = {}                      ← runs once before the course loads
@@ -112,7 +112,7 @@ window.myLib = {}                      ← runs once before the course loads
 | **Local script** | you write the glue yourself | `script: ./local.js` |
 | **npm + bundler** | only on npm, or must be bundled | `script: dist/index.js` (`reference/npm-project.md`) |
 
-Scripts run in order once all are loaded. Header scripts run once, also when a versioned course is reloaded from the browser cache; leaving a course for the home screen reloads the page. A loading screen lists the README, every `import:` and every `script:`/`link:` file with its state and warns when one failed. A template that cannot be loaded does not stop the course: its macros then show up unexpanded. Scripts and CSS loaded from raw.githubusercontent.com are cached by the service worker and work offline after the first visit. For widget CSS that importing courses need, put it in a `link:` file or set it inline from JavaScript.
+Scripts run in order once all are loaded. Header scripts run once, also when a versioned course is reloaded from the browser cache; leaving a course for the home screen reloads the page. A loading screen lists the README, every `import:` and every `script:`/`link:` file with its state and warns when one failed. A template that cannot be loaded does not stop the course: its macros then show up unexpanded. Scripts and CSS loaded from raw.githubusercontent.com are cached by the service worker and work offline after the first visit. For widget CSS that importing courses need, put it in a `link:` file or insert a `<style>` from `@onload` (pattern 17).
 
 ## The `send` object
 
@@ -142,7 +142,7 @@ send.register("name", payload => {…})  // event bus (also in standalone <scrip
 send.dispatch("name", payload)
 ```
 
-**The order of the `send.lia` arguments depends on the script.** A macro below a code block (`@Lib.eval`) or a quiz gets the first form. A macro that puts a bare `<script>` on the slide (`@Lib.render`, `@[Lib.load](url)`) gets the second; `[]` in second place there replaces your message by `Problem with the value at json.ok … Expecting a BOOL`. A failed standalone script is not colored either, so send `HTML: <span role="alert" …>` if the error has to stand out. Test the error case of every macro once.
+**The order of the `send.lia` arguments depends on the script.** A macro below a code block (`@Lib.eval`) or a quiz gets the first form. A macro that puts a bare `<script>` on the slide (`@Lib.render`, `@[Lib.load](url)`) gets the second; `[]` in second place there replaces your message by `Problem with the value at json.ok … Expecting a BOOL`. A failed standalone script is not colored either, so send `HTML: <span role="alert" …>` if the error has to stand out. Below a code block that would be printed as text, use `console.error` there. An internal macro that serves both kinds best writes the error into its own `<div>` (`textContent`, `role="alert"`). Test the error case of every macro once.
 
 A listener can replace its own script result (`send.lia`, `send.html`, `send.liascript`) without running again, so it keeps its state; pattern 13 and the event bus details are in `reference/patterns.md`. Only `</script>` ends a script in a macro; `</` or quotes in a regex, comments and nested template strings are safe. A thrown error in a standalone `<script>` is shown with its kind (`ReferenceError: …`); `LiaError` marks lines in the editor (pattern 8).
 
@@ -160,12 +160,12 @@ A listener can replace its own script result (`send.lia`, `send.html`, `send.lia
 | # | Pattern | Use for |
 |---|---|---|
 | 1 | Synchronous interpreter | AlaSQL, BiwaScheme, Skulpt: run `@input`, report errors |
-| 2 | Async rendering with `@uid` | mermaid, JSXGraph: render into a unique element |
-| 3 | Web components + `<lia-keep>` | custom elements from a bundle |
+| 2 | Async rendering with `@uid` | mermaid, Vega: render into a unique element |
+| 3 | Web components | ABCjs, gcode-preview: custom elements from a bundle, code passed as an attribute |
 | 4 | Heavy runtime with global state | Pyodide, SQLite: load once, one run at a time |
 | 5 | Shortcut chaining | public macros with default parameters |
 | 6 | Dynamic content via fetch | load a file into a code block |
-| 7 | Multiple code block inputs | `@input(0)`, `@input(1)`, collapsed setup listings |
+| 7 | Multiple code block inputs | `@input(0)`, `@input(1)`, collapsed setup listings, any number of files |
 | 8 | `LiaError` | mark errors at a line in the editor |
 | 9 | `<script>` attributes | `run-once`, `modify`, `style`, `aria-label` |
 | 10 | Versioned import | pinned tag URL and `master` URL |
@@ -173,7 +173,9 @@ A listener can replace its own script result (`send.lia`, `send.html`, `send.lia
 | 12 | Special built-in macros | `@uid`, `@input`, `@output` |
 | 13 | Widgets connected by events | `send.register` / `send.dispatch` |
 | 14 | Collaborative widget | `LIA.classroom.layer`; for one object everyone edits see `reference/classroom.md` |
-| 15 | Embedded editor in an iframe | draw.io and other tools with a `postMessage` protocol |
+| 15 | Embedded editor in an iframe | draw.io and other tools with a `postMessage` protocol; a library that needs a page of its own (A-Frame) |
+| 16 | Stop when the slide is left | animation loops, timers, sound, WebGL viewers |
+| 17 | Dark mode | redraw or restyle when the learner switches |
 
 ## Minimal template skeleton
 

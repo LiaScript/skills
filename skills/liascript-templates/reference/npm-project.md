@@ -37,9 +37,14 @@ too.
   "devDependencies": {
     "mylib": "^1.0.0",
     "parcel": "^2.16.4"
-  }
+  },
+  "overrides": { "@lezer/lr": "1.4.13" }
 }
 ```
+The `overrides` line is needed with Parcel: a fresh install gets `@lezer/lr` 1.4.14, and the build
+stops with `Undefined dialect json specified`. Delete `node_modules/` and `package-lock.json` once if
+you add the line to an existing project.
+
 `"app": "dist/index.js"` together with `"targets": { "app": {} }` tells Parcel to emit a single,
 fixed output filename — without it Parcel produces a content-hashed name and the `script:` line
 can't reference a stable `dist/index.js`.

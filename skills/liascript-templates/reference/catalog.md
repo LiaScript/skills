@@ -33,7 +33,7 @@ curl -s 'https://api.github.com/search/repositories?q=topic:liascript-template+f
 | LiaTemplates/qalb | Arabic Lisp dialect, 2026 |
 | LiaTemplates/elm-guida | Elm: compile and run programs, REPL (Guida compiler in the browser), 2026 |
 | LiaTemplates/ProcessingJS | Processing.js sketches, 2020 |
-| LiaTemplates/p5js | p5.js sketches, 2021 |
+| LiaTemplates/p5js | p5.js sketches in the terminal (instance mode: `p5.setup = …`): stop button, console input, errors with line number, projects with several files, 2026 |
 | LiaTemplates/tiny-turtle | Turtle graphics in JavaScript on a canvas, optional command line, 2020 |
 | LiaTemplates/WebDev | HTML/CSS/JS web development, 2019 |
 | LiaTemplates/Algebrite | Computer algebra system (CAS), 2026 |
@@ -54,22 +54,22 @@ curl -s 'https://api.github.com/search/repositories?q=topic:liascript-template+f
 | LiaTemplates/AlaSQL | In-memory SQL, also on JSON, 2020 |
 | LiaTemplates/PouchDB | PouchDB / NoSQL code blocks, 2025 |
 | LiaTemplates/Redis | Redis, 2025 |
-| LiaTemplates/Comunica | SPARQL queries, semantic web, 2026 |
+| LiaTemplates/Comunica | Semantic web: SPARQL on endpoints or own RDF data, query plans, RDFS/OWL reasoning, SHACL validation, RDF drawn as a graph, 2026 |
 | LiaTemplates/dbdiagram | Entity-relationship diagrams (dbdiagram), 2025 |
 
 ## Diagrams, math and visualisation
 
 | Repository | What it does |
 |---|---|
-| LiaTemplates/mermaid_template | Mermaid diagrams, 2023 |
+| LiaTemplates/mermaid_template | Mermaid diagrams, shown directly or editable, also in dark mode, 2026 |
 | LiaTemplates/plantUML | PlantUML diagrams, 2024 |
 | LiaTemplates/drawio | draw.io / diagrams.net: show a diagram from a code block or a `*.drawio` file, edit its XML live, or the full draw.io editor, shared in a classroom, 2026 |
 | LiaTemplates/Tikz-Jax | TikZ to image, also live-coding, 2024 |
-| LiaTemplates/Vega | Vega visualisations, 2020 |
-| LiaTemplates/JSXGraph | Dynamic geometry and function plots, 2026 |
+| LiaTemplates/Vega | Vega and Vega-Lite charts from JSON, shown directly or editable, JSON errors marked in the editor, dark mode, 2026 |
+| LiaTemplates/JSXGraph | Dynamic geometry and function plots in JavaScript or JessieCode, also in hand-drawn styles (pencil, chalk, watercolor, felt), 2026 |
 | MINT-the-GAP/lia-coordinate | Interactive coordinate systems (JSXGraph), 2026 |
 | LiaTemplates/GGBScript | Subset of GeoGebra script, 2025 |
-| LiaTemplates/VTK | VTK scientific visualisation, 2020 |
+| LiaTemplates/VTK | Scientific 3D visualisation with vtk.js, shown directly or editable, volume data sets from a URL, 2026 |
 | LiaTemplates/SpreadSheet | Spreadsheets (jspreadsheet), 2025 |
 
 ## Science, engineering and hardware
@@ -88,17 +88,17 @@ curl -s 'https://api.github.com/search/repositories?q=topic:liascript-template+f
 | LiaTemplates/mec2 | 2D mechanics / physics simulation, 2020 |
 | herbigm/ChemfigJS | Molecular formulas like LaTeX chemfig, 2025 |
 | herbigm/ChemmacrosJS | Chemistry notation like LaTeX chemmacros, 2025 |
-| LiaTemplates/KekuleJS | Chemistry: molecules, editor, viewer (Kekule.js), 2026 |
+| LiaTemplates/KekuleJS | Molecules in 2D and 3D (SMILES, MOL, CML, XYZ, PDB, CIF, …), structure editor, quiz that checks a drawn structure, periodic table (Kekule.js), 2026 |
 | LiaTemplates/Lia-ChemLab | Chemistry lab to experiment freely: add substances, measure, rewind the reaction; computed from thermodynamic data, SVG and 3D, 2026 |
 | LiaTemplates/PeriodicTable | Periodic table, 2021 |
 | LiaTemplates/jscad | Parametric 3D CAD (JSCAD), 2025 |
-| LiaTemplates/gcode-preview | G-code (3D printing) preview, 2025 |
+| LiaTemplates/gcode-preview | 3D preview of G-code (3D printing, CNC): step through layers, replay the print, editable code, files from a URL or by drag and drop, 2026 |
 | LiaTemplates/three.js | 3D scenes and buildings with floor plan and section views, 2026 |
-| LiaTemplates/aframe | VR / 3D scenes (A-Frame), 2021 |
-| LiaTemplates/Pannellum | 360° panorama images, 2019 |
+| LiaTemplates/aframe | 3D scenes (A-Frame), also editable; 3D models to rotate or to place in the room (AR), 360° images and videos, 2026 |
+| LiaTemplates/Pannellum | 360° panoramas with hotspots, virtual tours with several scenes, 360° videos, 2026 |
 | LiaTemplates/TensorflowJS | Machine learning (TensorFlow.js), 2019 |
 | LiaTemplates/TextAnalysis | Text metrics, 2021 |
-| LiaTemplates/ABCjs | Music in ABC notation, 2025 |
+| LiaTemplates/ABCjs | Sheet music in ABC notation: render, edit, play with a cursor, also inline in a sentence or as a play button only (ear training), transpose, guitar tablature, 2026 |
 
 ## Content, media and storytelling
 
@@ -106,7 +106,8 @@ curl -s 'https://api.github.com/search/repositories?q=topic:liascript-template+f
 |---|---|
 | LiaTemplates/Wikimedia | Wikimedia content with title, license and attribution, 2026 |
 | LiaTemplates/Wictionary | Words with live Wiktionary tooltips, 2026 |
-| LiaTemplates/citations | Citations, 2026 |
+| LiaTemplates/citations | Citations and bibliographies from BibTeX, a DOI or a `.bib` file, in any CSL style (APA, IEEE, Harvard, DIN 1505-2, …) and language, 2026 |
+| LiaTemplates/ORCID | Author names linked to their ORCID iD, live profile cards and publication lists, 2026 |
 | LiaTemplates/BeforeAndAfter | Before/after image slider, 2024 |
 | LiaTemplates/Chat-Simulation | Simulated chat from JSON, 2025 |
 | LiaTemplates/pixijs | Branching picture stories: scenes, dialog, choices, sound (PixiJS), 2026 |

@@ -21,7 +21,7 @@ try {
 @end
 ```
 
-### Pattern 2 — Async rendering with unique ID (mermaid, JSXGraph, Chat)
+### Pattern 2 — Async rendering with unique ID (mermaid, Vega, Chat)
 ```markdown
 @mermaid: @mermaid_(@uid,```@0```)    ← public shortcut injects a uid; no space before the backticks
 
@@ -41,7 +41,7 @@ draw()
 ```
 Without the `catch` the learner never sees the error and the script never gets its `"LIA: stop"`.
 
-### Pattern 3 — Web components (ABCjs, JSXGraph)
+### Pattern 3 — Web components (ABCjs, gcode-preview)
 The `dist/index.js` below is produced by an npm build — see `npm-project.md`.
 ```markdown
 script: dist/index.js     ← bundles custom HTML element definitions
@@ -49,24 +49,25 @@ script: dist/index.js     ← bundles custom HTML element definitions
 @MyLib.render: @MyLib.renderWith( ,```@0```)
 
 @MyLib.renderWith
-<lia-keep>
-<my-element @0>@1</my-element>
-</lia-keep>
+<script run-once modify="false" style="display: block">
+const code = "@'1".replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+`HTML: <my-element @'0 code="${code}"></my-element>`
+</script>
 @end
 
-@MyLib.eval: @MyLib.evalWith( , @0)
+@MyLib.eval: @MyLib.evalWith( )
 
 @MyLib.evalWith
 <script>
-const tmp = document.createElement('div')
-tmp.innerHTML = '<my-element @0></my-element>'
-tmp.firstChild.textContent = "@'input"        // escapes < and &
-console.html(tmp.innerHTML)
+const code = "@'input".replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+console.html(`<my-element @'0 code="${code}"></my-element>`)
 "LIA: stop"
 </script>
 @end
 ```
-`<lia-keep>` prevents LiaScript from destroying the wrapped element on slide change. In `render` the code is a child of the element and therefore parsed as HTML: `a <b && c> d` arrives as `a  d`. That is fine for notations without `<`; otherwise draw it from a script (Pattern 2).
+- **Pass the code as an attribute** (`this.getAttribute('code')`), then every character arrives as typed. Written between the tags, `<my-element>@1</my-element>`, it is parsed as HTML: `a <b && c> d` arrives as `a  d`.
+- **Create the element from a script**, then it starts after all scripts and every `@onload`, also those of the importing course. An element written directly into the macro body starts as soon as your bundle is loaded, and user code that needs a global of the course fails with a `ReferenceError`.
+- **Keep the semicolon** before a line that starts with a backtick. Without it JavaScript reads the template literal as a call: `Cannot access 'code' before initialization`.
 
 ### Pattern 4 — Heavy runtime with global state (Pyodide, SQLite)
 ```markdown
@@ -141,6 +142,11 @@ SELECT * FROM ...      ← plus = listing starts open
 ```
 @SQL.run2(mydb)
 ```
+For a macro that takes any number of listings: a missing one is not empty, `"@'input(2)"` gives the text of the first listing followed by `(2)`. Drop those:
+```js
+const files = ["@'input(0)", "@'input(1)", "@'input(2)"]
+  .filter((f, i, all) => i === 0 || f !== all[0] + '(' + i + ')')
+```
 
 ### Pattern 8 — `LiaError` for editor annotation
 ```js
@@ -209,11 +215,15 @@ Each participant writes into an own layer, `on` redraws from all visible layers.
 
 @dots_
 <canvas id="dots_@0" width="400" height="200" role="img" aria-label="Shared dots"></canvas>
-<script run-once>
+<script>
 const layer = LIA.classroom.layer('dots:@0')
 const canvas = document.getElementById('dots_@0'), ctx = canvas.getContext('2d')
 canvas.onclick = e => layer.push([e.offsetX, e.offsetY])
-layer.on(layers => {
+
+// the script runs again on every visit of the slide: remove the callback of the last visit
+window.DotsOff = window.DotsOff || {}
+if (DotsOff['@0']) DotsOff['@0']()
+DotsOff['@0'] = layer.on(layers => {
   ctx.clearRect(0, 0, canvas.width, canvas.height)
   for (const l of layers) for (const [x, y] of l.values) {
     ctx.fillStyle = l.color
@@ -224,7 +234,7 @@ layer.on(layers => {
 </script>
 @end
 ```
-Put `persistent: true` in the header so the canvas survives slide changes.
+No `run-once`: the canvas is new on every visit and has to be connected and drawn again. The layer keeps the dots.
 
 ### Pattern 15 — Embedded editor or app in an iframe (draw.io)
 For tools that offer an embed mode with a `postMessage` protocol. Read their documentation for the messages; `init` and `load` below are draw.io's.
@@ -258,6 +268,59 @@ frame.src = ORIGIN + '/?embed=1'    // after the listener, otherwise "init" is m
 - **Check `e.source` and `e.origin`**: several editors and other templates send messages to the same window.
 - **Set `frame.src` to change the page.** For a page of another origin `contentWindow.location.reload()` throws `Blocked a frame with origin …` and `contentDocument` is `null`. A `src=""` in the macro is such a case too, it loads the folder of the course.
 - The page must allow being embedded (no `X-Frame-Options`, no restrictive `frame-ancestors`) and it needs a connection: say so in the template's README.
+- **A library that wants a whole page for itself** (A-Frame, anything that styles `body`) fits into an iframe without any server: build the page and pass it as `srcdoc`. Every scene loads the library again, so keep it to a few per slide.
+  ```markdown
+  @Scene: @Scene_(```@0```)
+
+  @Scene_
+  <script run-once modify="false" style="display: block">
+  const attr = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+  const page = '<script src="https://aframe.io/releases/1.8.0/aframe.min.js"></' + 'script>' + "@'0";
+  `HTML: <iframe title="3D scene" allow="fullscreen" style="width: 100%; height: 60vh; border: 0" srcdoc="${attr(page)}"></iframe>`
+  </script>
+  @end
+  ```
+
+### Pattern 16 — Stop what keeps running when the slide is left (p5js, Pannellum)
+Leaving a slide removes its elements, but not an animation loop, a timer, a sound or a WebGL viewer. A plain `requestAnimationFrame` loop in a macro goes on in the background, and every further visit starts one more. A small custom element gets told when it leaves the page:
+```markdown
+@onload
+if (!customElements.get('my-anim')) customElements.define('my-anim', class extends HTMLElement {
+  connectedCallback() {                       // slide shown
+    const canvas = this.appendChild(document.createElement('canvas'))
+    const loop = () => { /* draw on canvas */ this.frame = requestAnimationFrame(loop) }
+    loop()
+  }
+  disconnectedCallback() {                    // slide left
+    cancelAnimationFrame(this.frame)          // or: viewer.destroy(), audio.pause(), clearInterval(…)
+    this.replaceChildren()
+  }
+})
+@end
+
+@anim: <script run-once modify="false" style="display: block">"HTML: <my-anim></my-anim>"</script>
+```
+`run-once` is fine here: LiaScript shows the stored result again and the element starts anew. Keep what the learner did in an object on `window` or in a classroom layer, and read it in `connectedCallback`. Browsers allow only a limited number of WebGL contexts per page, so viewers have to be destroyed, not only hidden.
+
+### Pattern 17 — Dark mode (mermaid, Vega)
+In dark mode `<html>` has the class `lia-variant-dark`; the terminal below a code block (`.lia-code-terminal`) is black in both modes. CSS follows by itself, a library that draws with fixed colors has to draw again:
+```markdown
+@onload
+// not @style: that is not shared with importing courses
+document.head.insertAdjacentHTML('beforeend', `<style>
+:root.lia-variant-dark .my-chart { color: white }
+</style>`)
+
+const isDark = () => document.documentElement.classList.contains('lia-variant-dark')
+let dark = isDark()
+new MutationObserver(() => {
+  if (dark === isDark()) return               // the class list also changes for other settings
+  dark = isDark()
+  window.myCharts.redraw(dark)
+}).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+@end
+```
+If the library cannot change its colors, invert the drawing: `filter: invert(1) hue-rotate(180deg)` on the SVG.
 
 ## The event bus in detail
 

@@ -91,7 +91,7 @@ In Summary and Details the values are encrypted with the peer's key, which only 
 - **Names are shared by every template of a course.** Prefix them with the template: `'MyTemplate:' + id`. The same name in two macros on purpose lets them work on the same data.
 - **`@uid` is a good name part.** It expands to `<slide>_<n>` (the n-th `@uid` on that slide), so it is the same for every participant of the same course version. Inserting a slide before it, or another `@uid` call before it on the slide, changes it, and the stored layer is no longer found. For stable names let the author pass a name as a parameter.
 - **Where layers are stored:** in the LiaScript web app in IndexedDB, per course and major version, like quiz state. Only for `version: 1.0.0` and higher; with `0.x` (dev mode) and in the DevServer, web, SCORM and other exports a reload starts empty unless the participant is in a classroom. Do not test persistence with a `0.0.1` course. Templates themselves always stay below `1.0.0` (LiaTemplates convention, do not bump them), so test in a separate course with `version: 1.0.0` that imports the template.
-- **Set `persistent: true`** in the header of a template that renders into the DOM (canvas, SVG). Otherwise the element is rebuilt when the slide is revisited, and the `on` callback writes into elements that no longer exist. Remove the callback with the returned function when a widget is torn down.
+- **Build the widget again on every visit.** A slide that is left loses its elements, and an `on` callback from the last visit writes into elements that no longer exist. So use no `run-once`, remove the old callback with the function `on` returned, and draw everything from the layer. The example below shows how.
 - A layer can be used from `@onload` before the course database is open; loading waits for it.
 
 ## One object everyone edits
@@ -150,18 +150,21 @@ A layer with at most one value. Works alone (stored after a reload in a `1.0.0` 
 
 ```markdown
 <!--
-persistent: true
-
 @vote: @vote_(@uid,@0)
 
 @vote_
 <div id="vote_@0" role="group" aria-label="@1"></div>
 <div id="votes_@0" aria-live="polite"></div>
-<script run-once>
+<script>
 ;(function () {
   const box = document.getElementById('vote_@0')
   const out = document.getElementById('votes_@0')
   const layer = LIA.classroom.layer('vote:@0')
+
+  // the script runs again on every visit of the slide: drop what the last visit left behind
+  window.VoteOff = window.VoteOff || {}
+  if (VoteOff['@0']) VoteOff['@0']()
+  box.replaceChildren()
 
   for (const choice of ['😀', '😐', '😟']) {
     const b = document.createElement('button')
@@ -172,7 +175,7 @@ persistent: true
   }
 
   const esc = s => String(s).replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';')
-  layer.on(layers => {
+  VoteOff['@0'] = layer.on(layers => {
     out.innerHTML = layers
       .filter(l => l.values.length)
       .map(l => `<span style="color:${l.color}">${l.symbol} ${l.me ? 'you' : esc(l.name) || 'anonymous'}: ${l.values[0]}</span>`)

@@ -7,7 +7,7 @@ Repositories tagged with the GitHub topic `liascript-template` (snapshot 2026-12
 curl -s https://raw.githubusercontent.com/OWNER/REPO/HEAD/README.md
 ```
 
-Import it with `import: https://raw.githubusercontent.com/OWNER/REPO/BRANCH/README.md`, where `BRANCH` is the default branch (`main` or `master`) or a tag. Do not copy the import line from an older README unchecked: some have the form `https://github.com/liaTemplates/…/README.md`, which does not exist (404).
+Import it with `import: https://raw.githubusercontent.com/OWNER/REPO/BRANCH/README.md`, where `BRANCH` is the default branch (`main` or `master`) or a tag. Do not copy a pinned import line from a README unchecked: a few point to a tag that was never pushed or contain `/blob/` (404). Test it with `curl -sI URL`.
 
 New templates appear all the time, so also search live. `fork:true` is needed, GitHub leaves forks out otherwise:
 
@@ -34,7 +34,7 @@ curl -s 'https://api.github.com/search/repositories?q=topic:liascript-template+f
 | LiaTemplates/elm-guida | Elm: compile and run programs, REPL (Guida compiler in the browser), 2026 |
 | LiaTemplates/ProcessingJS | Processing.js sketches, 2020 |
 | LiaTemplates/p5js | p5.js sketches in the terminal (instance mode: `p5.setup = …`): stop button, console input, errors with line number, projects with several files, 2026 |
-| LiaTemplates/tiny-turtle | Turtle graphics in JavaScript on a canvas, optional command line, 2020 |
+| LiaTemplates/tiny-turtle | Turtle graphics in JavaScript on a canvas, optional command line, 2026 |
 | LiaTemplates/WebDev | HTML/CSS/JS web development, 2019 |
 | LiaTemplates/Algebrite | Computer algebra system (CAS), 2026 |
 | LiaScript/CodeRunner | Server that runs code snippets in many languages, 2026 |
@@ -62,7 +62,7 @@ curl -s 'https://api.github.com/search/repositories?q=topic:liascript-template+f
 | Repository | What it does |
 |---|---|
 | LiaTemplates/mermaid_template | Mermaid diagrams, shown directly or editable, also in dark mode, 2026 |
-| LiaTemplates/plantUML | PlantUML diagrams, 2024 |
+| LiaTemplates/plantUML | PlantUML diagrams as SVG or PNG, also editable; drawn by the plantuml.com server, 2026 |
 | LiaTemplates/drawio | draw.io / diagrams.net: show a diagram from a code block or a `*.drawio` file, edit its XML live, or the full draw.io editor, shared in a classroom, 2026 |
 | LiaTemplates/Tikz-Jax | TikZ to image, also live-coding, 2024 |
 | LiaTemplates/Vega | Vega and Vega-Lite charts from JSON, shown directly or editable, JSON errors marked in the editor, dark mode, 2026 |
@@ -90,7 +90,7 @@ curl -s 'https://api.github.com/search/repositories?q=topic:liascript-template+f
 | herbigm/ChemmacrosJS | Chemistry notation like LaTeX chemmacros, 2025 |
 | LiaTemplates/KekuleJS | Molecules in 2D and 3D (SMILES, MOL, CML, XYZ, PDB, CIF, …), structure editor, quiz that checks a drawn structure, periodic table (Kekule.js), 2026 |
 | LiaTemplates/Lia-ChemLab | Chemistry lab to experiment freely: add substances, measure, rewind the reaction; computed from thermodynamic data, SVG and 3D, 2026 |
-| LiaTemplates/PeriodicTable | Periodic table, 2021 |
+| LiaTemplates/PeriodicTable | Periodic table, 2026 |
 | LiaTemplates/jscad | Parametric 3D CAD (JSCAD), 2025 |
 | LiaTemplates/gcode-preview | 3D preview of G-code (3D printing, CNC): step through layers, replay the print, editable code, files from a URL or by drag and drop, 2026 |
 | LiaTemplates/three.js | 3D scenes and buildings with floor plan and section views, 2026 |
@@ -118,7 +118,7 @@ curl -s 'https://api.github.com/search/repositories?q=topic:liascript-template+f
 
 | Repository | What it does |
 |---|---|
-| LiaTemplates/Random | Quiz bank: show a random selection of quizzes (or other blocks) on a slide, optionally only unsolved ones, 2020 |
+| LiaTemplates/Random | Quiz bank: show a random selection of quizzes (or other blocks) on a slide, optionally only unsolved ones, 2026 |
 | LiaTemplates/Speech-Recognition-Quiz | Quizzes that check spoken text, 2025 |
 | MichaelMarkert/LiaScript_DragAndDrop_Template | Drag-and-drop exercises, 2025 |
 | MINT-the-GAP/lia-kachel | Drag-and-drop tile quizzes with touch support, 2026 |

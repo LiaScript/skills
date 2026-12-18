@@ -82,11 +82,13 @@ Direct palette uses worth knowing (they ignore the semantic variables):
 | Quotes | `.lia-quote`, `__text`, `__cite`, `__alert-note/-tip/-important/-warning/-caution`, `__alert-icon` | background accent 15 %, padding 2.4rem; alert borders are fixed hex (`#0b5ebe`, `#126229`, `#6e44ba`, `#805f1d`, `#ba131e`) |
 | Details | `details`, `summary` | radius .8rem, summary weight 600, tint 5 % accent |
 | Code | `.lia-code`, `.lia-code--block`, `.lia-code__input` (frame), `.ace_editor`, `.lia-code-control`, `.lia-code-terminal` | frame 1px accent; terminal black; editor colors = reader's Ace theme |
-| Forms/quiz | `.lia-btn` (`--outline`, `--transparent`, `--success/-warning/-failure`, `--tag`), `.lia-input`, `.lia-checkbox`, `.lia-radio`, `.lia-select`, `.lia-dropdown` (keyboard option `[role=option].is-active`), `.lia-drop` (drag-and-drop target), `.lia-label`, `.lia-quiz`, `.lia-quiz__*`, `.lia-survey-matrix` (row statements are `th scope=row`); states `.is-success/.is-failure/.is-warning/.is-disabled` | radius .8rem; check/radio 2.4rem; radio 100 %; borders `--color-accent`, states `--color-success/-failure` |
+| Forms/quiz | `.lia-btn` (`--outline`, `--transparent`, `--success/-warning/-failure`, `--tag`), `.lia-input`, `.lia-checkbox`, `.lia-radio`, `.lia-select`, `.lia-dropdown` (keyboard option `[role=option].is-active`), `.lia-label`, `.lia-quiz`, `.lia-quiz__*` (a gap inside a text: `.lia-quiz__gap` on its `.lia-input` or `.lia-dropdown`, it takes weight and style of the surrounding text; `.lia-quiz__status`: the ✓/✗ icon inside a text quiz), `.lia-survey-matrix` (row statements are `th scope=row`); states `.is-success/.is-failure/.is-warning/.is-disabled` | radius .8rem; check/radio 2.4rem; radio 100 %; borders `--color-accent`, states `--color-success/-failure` |
+| Drag & drop | zone `.lia-drop` (a `span` inside a text; `div.lia-drop--block` in a standalone quiz or survey), its ✛ while empty `.lia-drop__here`, cards `.lia-drag` (dropped into a text zone a card is a plain `span`), the cards not placed yet in `.lia-quiz__drops`; `.is-highlighted` while a card is over the zone; in a gap text `.is-success/.is-failure` after a check with `data-show-partial-solution` | zone and card: `3px dotted #888` on `#88888822`, radius 4px (block zone: no fill, 5px); ✛ `#888`; the states only recolor the border and still show over a plain `.lia-drop, .lia-drag { border-color: … }` |
+| Survey answers | the text answers of a survey, collected in a classroom: `.lia-survey-answers > .lia-survey-answer > .lia-survey-answer__text`; the host also sees `.lia-survey-answer__author` | list: 1px accent border, radius .8rem, max-height 400px; answer: 2px `--color-border`, radius .6rem, on `--color-background`; author italic in `--color-highlight-dark` |
 | Effects | `.lia-effect__circle`, `.lia-effect--inline`, `.lia-effect__playback-*` | circle 2rem, white digits |
 | Media | `figure`, `img`, `.lia-gallery > .lia-lightbox > figure.lia-figure > .lia-figure__media > img`, `.lia-lightbox__clickarea`, `.lia-modal` | tile `.lia-figure__media` black `rgba(0,0,0,.85)`, 25rem tiles, `object-fit: cover` |
 | Header | `header#lia-toolbar-nav.lia-header > .lia-header__left / __middle (logo img.lia_header__logo) / __right (#lia-support-menu.lia-support-menu)`, `.lia-progress`; the TOC toggle `#lia-btn-toc` lives in `.lia-toc` | header `margin: 0 3rem`; support menu has its own `--color-background`; progress bar = accent |
-| Misc | `.lia-tooltip`, `.lia-tooltiptext`, `.lia-dropdown__options` | tooltip `black`/`#fff`, radius 6px |
+| Misc | `.lia-tooltip`, `.lia-tooltiptext`, `.lia-dropdown__options`, `.lia-popup` (`__text`, `__action`, `__close`: asks before a saved classroom is deleted, inside the classroom dialog) | tooltip `black`/`#fff`, radius 6px; popup: `--color-background/-text/-border` (the dialog is a `.lia-modal` with its own values for them), radius 8px, action button fixed `#c9302c`/`#fff` |
 
 Elements rendered with a class but **no** LiaScript rule (free hooks):
 `lia-chart`, `lia-formula`, `lia-bold`, `lia-italic`, `lia-strike`, `lia-underline`,
@@ -106,10 +108,17 @@ Elements rendered with a class but **no** LiaScript rule (free hooks):
 
 | Value | Selectors |
 |---|---|
-| `.8rem` | `button, .lia-btn, input, .lia-input, select, .lia-select, textarea, .lia-textarea, .lia-dropdown`, `.lia-code-terminal__input`, `details`, `.lia-checkbox`, range track, `.lia-pagination__content`, `.lia-script`, `.lia-support-menu__submenu` |
+| `.8rem` | `button, .lia-btn, input, .lia-input, select, .lia-select, textarea, .lia-textarea, .lia-dropdown`, `.lia-code-terminal__input`, `details`, `.lia-checkbox`, range track, `.lia-pagination__content`, `.lia-script`, `.lia-support-menu__submenu`, `.lia-survey-answers` |
 | `100%` | `.lia-radio[type=radio]` |
 | `50%` | `.lia-card__icon`, `.lia-effect__circle` |
 | `0` | `.lia-btn--tag`, `.lia-btn--small-tag`, voice controls, script inputs |
 | `6px` | `kbd`, `.lia-tooltip .lia-tooltiptext`, `.lia-effect--inline`, classroom cards |
 | `.3rem` | active TOC entry in named themes |
-| shadows | submenu `0 0 1rem #80808033`; card controls hover `0 0 1rem #0003`; range thumb; none on buttons |
+| `4px` | `.lia-drop`, `.lia-drag` (`.lia-drop--block`: 5px), `.lia-popup__action` |
+| `.6rem` | `.lia-survey-answer` |
+| `8px` | `.lia-popup` |
+| shadows | submenu `0 0 1rem #80808033`; card controls hover `0 0 1rem #0003`; popup `0 4px 8px #0000001a`; range thumb; none on buttons |
+
+The adapter sets no radius for drop zones, cards, survey answers and the popup. For a design
+with very round or square corners add e.g.
+`.lia-drop, .lia-drag { border-radius: var(--theme-radius-small); }` to `extra_css`.
